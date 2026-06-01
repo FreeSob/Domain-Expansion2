@@ -1,0 +1,3679 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>領域展開</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; display: flex; justify-content: center; padding: 20px; }
+        .quiz-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 700px; width: 100%; }
+        h1 { text-align: center; color: #2c3e50; }
+        .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 20px; color: #7f8c8d; background: #ecf0f1; padding: 10px; border-radius: 5px; }
+        .question-text { font-size: 1.2em; margin-bottom: 15px; line-height: 1.5; font-weight: 500; }
+        .question-image { max-width: 100%; height: auto; margin-bottom: 15px; border-radius: 5px; display: none; }
+        .option-btn { display: block; width: 100%; text-align: left; background: white; border: 2px solid #bdc3c7; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-size: 1em; transition: 0.2s; }
+        .option-btn:hover { background: #f0f3f4; border-color: #95a5a6; }
+        .option-btn.correct { background: #d4edda; border-color: #28a745; color: #155724; font-weight: bold; }
+        .option-btn.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; text-decoration: line-through; }
+        #next-btn { display: none; width: 100%; background: #3498db; color: white; border: none; padding: 15px; font-size: 1.1em; border-radius: 8px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+        #next-btn:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>🚀 領域展開</h1>
+    <div class="stats">
+        <span id="attempted">已作答: 0 題</span>
+        <span id="correct-count">答對: 0 題</span>
+        <span id="score">正確率: 0%</span>
+    </div>
+    <div id="question-area">
+        <p class="question-text" id="q-text">載入題目中...</p>
+        <img id="q-img" class="question-image" src="" alt="題目圖片">
+        <div id="options-area"></div>
+    </div>
+    <button id="next-btn" onclick="loadNextQuestion()">下一題 ➔</button>
+</div>
+
+<script>
+    const questionBank = [
+       // ======= Chapter 22 =======
+    {
+        text: "22-1. A point charge of +Q is placed 3 cm to the left of a point charge of 4Q. A third point charge will experience no force when placed at a position:",
+        image: "",
+        options: [
+            "a. 3 cm to the left of the +Q charge",
+            "b. 1 cm to the left of the +Q charge",
+            "c. 1 cm to the right of the +Q charge",
+            "d. 1 cm to the right of the 4Q charge",
+            "e. it will experience a force everywhere"
+        ],
+        answer: 0
+    },
+    {
+        text: "22-2. Two very small spheres, each of mass 10 gm, are attached to silk threads 1 m long and hung from a common point. When the spheres are given equal quantities of positive charge and are allowed to come to rest, each thread makes an angle of 5 with the vertical. Find the magnitude of the charge on each sphere. Answer in Coulombs.",
+        image: "",
+        options: [
+            "a. 0.85 × 10^-7",
+            "b. 1.70 × 10^-7",
+            "c. 4.07 × 10^-7",
+            "d. 5.76 × 10^-7",
+            "e. none of these"
+        ],
+        answer: 0
+    },
+    {
+        text: "22-3. A +5 coulomb charge is 10 m from a 2 coulomb charge. The electrostatic force is:",
+        image: "",
+        options: [
+            "a. 9 × 10^8 N attractive",
+            "b. 9 × 10^8 N repulsive",
+            "c. 9 × 10^9 N attractive",
+            "d. 9 × 10^9 N repulsive",
+            "e. none of these"
+        ],
+        answer: 0
+    },
+    {
+        text: "22-4. Two uncharged metal spheres, L and M, are in contact. A negatively charged rod is brought close to, but touching, L as shown. The two spheres are slightly separated and the rod is then with drown. As a result, the spheres are charged:",
+        image: "22.4.png",
+        options: [
+            "a. both neutral",
+            "b. both positive",
+            "c. both negative",
+            "d. L negative and M positive",
+            "e. L positive and M negative"
+        ],
+        answer: 4
+    },
+    {
+        text: "22-5. To make an uncharged object have a negative charge, we may:",
+        image: "",
+        options: [
+            "a. add some atoms",
+            "b. remove some atoms",
+            "c. add some electrons",
+            "d. remove some electrons",
+            "e. write down a negative sign"
+        ],
+        answer: 2
+    },
+    {
+        text: "22-6. To make an uncharged object have a positive charge, we may:",
+        image: "",
+        options: [
+            "a. remove some neutrons",
+            "b. add some neutrons",
+            "c. add some electrons",
+            "d. remove some electrons",
+            "e. heat it to cause a change of phase"
+        ],
+        answer: 3
+    },
+    {
+        text: "22-7. Two small charged objects repel each other with a force F when separated by a distance d. If the charge on each object is reduced to one-fourth of its original value and the distance between them is reduced to d/2, the force becomes:",
+        image: "",
+        options: [
+            "a. F/16",
+            "b. F/8",
+            "c. F/4",
+            "d. F/2",
+            "e. F"
+        ],
+        answer: 2
+    },
+    {
+        text: "22-8. An electroscope is charge by induction using a glass rod which has been made positive by rubbing it with silk. The electroscope leaves:",
+        image: "",
+        options: [
+            "a. gain electrons",
+            "b. gain protons",
+            "c. lose electrons",
+            "d. lose proton",
+            "e. gain an equal number of protons and electrons"
+        ],
+        answer: 2
+    },
+    {
+        text: "22-9. Two identical conducting spheres, 12 and 2, carry equal charge. They are separated by a distance much larger than their diameters. A third identical conducting sphere, 3, is uncharged. Sphere 3 is first touched to 1, then to 2, and finally removed. As a result, the electrostatic force between 1 and 2, which was originally F, becomes:",
+        image: "",
+        options: [
+            "a. F/2",
+            "b. F/4",
+            "c. 3F/8",
+            "d. F/18",
+            "e. 0"
+        ],
+        answer: 2
+    },
+    {
+        text: "22-10. Charges Q, Q and q are placed at the vertices of an equilateral triangle as shown. The total force exerted on the charge q is:",
+        image: "22.10.png",
+        options: [
+            "a. toward charge Q",
+            "b. toward charge Q",
+            "c. away from charge Q",
+            "d. at right angles to the line joining Q and Q",
+            "e. parallel to the line joining Q and Q"
+        ],
+        answer: 4
+    },
+    {
+        text: "22-11. In the Rutherford model of the hydrogen atom, the proton (mass M, charge Q) is the nucleus and an electron (mass m, charge q) moves around the proton in a circle of radius r. Let k denote the Coulomb force constant and G the universal gravitational constant. The ratio of the electrostatic force to the gravitational force between electron and proton is:",
+        image: "",
+        options: [
+            "a. kQq/GMmr^2",
+            "b. GQq/kMm",
+            "c. kMm/GQq",
+            "d. GMm/kQq",
+            "e. kQq/GMm"
+        ],
+        answer: 4
+    },
+    {
+        text: "22-12. The units of k = 1/4πε0 are:",
+        image: "",
+        options: [
+            "a. N^2/C^2",
+            "b. N∙m/C",
+            "c. N^2∙m^2/C^2",
+            "d. N∙m^2/C^2",
+            "e. m^2/C^2"
+        ],
+        answer: 2
+    },
+    {
+        text: "22-13. Two isolated particles, X and Y, are 4 m apart. X has a charge of 2Q and Y has a charge of Q. The ratio of the electrostatic force on X to that on Y is:",
+        image: "",
+        options: [
+            "a. 4 : 1",
+            "b. 2 : 1",
+            "c. 1 : 1",
+            "d. 1 : 2",
+            "e. 1 : 4"
+        ],
+        answer: 2
+    },
+    {
+        text: "22-14. Consider the following procedural steps:\n1. connect ground to the electroscope\n2. remove ground from the electroscope\n3. touch charged rod to the electroscope\n4. bring charged rod near, but not touching, the electroscope\n5. remove the charged rod\nTo charge an electroscope by induction, use the sequence:",
+        image: "",
+        options: [
+            "a. 1 4 5 2",
+            "b. 4 1 2 5",
+            "c. 3 1 2 5",
+            "d. 4 1 5 2",
+            "e. 3 5"
+        ],
+        answer: 1
+    },
+    {
+        text: "22-15. A negatively charged rubber rod is brought near the knob of a positively charged electroscope. The result is that:",
+        image: "",
+        options: [
+            "a. electroscope leaves will move farther apart",
+            "b. the rod will lose its charge",
+            "c. electroscope leaves will tend to collapse",
+            "d. electroscope will become discharged",
+            "e. nothing noticeable will happen"
+        ],
+        answer: 2
+    },
+    {
+        text: "22-16. An amount of positive charge Q, is placed on a conducting sphere of radius R. A positive point charge q is outside the sphere at a distance d from its surface. The force exerted on charge q is:",
+        image: "",
+        options: [
+            "a. always attractive",
+            "b. always repulsive",
+            "c. attractive for d << R and repulsive for d >> R",
+            "d. repulsive for d << R and attractive for d >> R",
+            "e. zero"
+        ],
+        answer: 1
+    },
+
+    // ======= Chapter 23 =======
+    {
+        text: "23-1. A uniform electric field exists in the region between two oppositely charged plane parallel plates. An electron is released from rest at the surface of the negatively charged plate and strikes the opposite plate, which is 2 cm distant from the first plate, in a time interval of 1.5 × 10^-8 s. Find the magnitude of the electric field between the two plates in N/C (i.e. V/m).",
+        image: "",
+        options: [
+            "a. 1.78 × 10^-14",
+            "b. 1.01 × 10^5",
+            "c. 1.01 × 10^3",
+            "d. 7.59 × 10^-6",
+            "e. none of these"
+        ],
+        answer: 2
+    },
+    {
+        text: "23-2. The diagram shown the electric field lines in a region of space containing two small charged spheres (Y and Z). Then:",
+        image: "23.2.png",
+        options: [
+            "a. Y is negative and Z is positive",
+            "b. the magnitude of E is the same everywhere",
+            "c. the field is strongest midway between X and Y",
+            "d. a small negatively charged body placed at X would be pushed to the right",
+            "e. Y and Z must have the same sign"
+        ],
+        answer: 3
+    },
+    {
+        text: "23-3. The units of electric field intensity are:",
+        image: "",
+        options: [
+            "a. N∙C^2",
+            "b. C/N",
+            "c. N",
+            "d. N/C",
+            "e. C/m^2"
+        ],
+        answer: 3
+    },
+    {
+        text: "23-4. Letting k denote 1/4πε0, the magnitude of the electric field due to a point charge q at a distance r from this charge is:",
+        image: "",
+        options: [
+            "a. kq/r",
+            "b. kr/q",
+            "c. kq/r^3",
+            "d. kq/r^2",
+            "e. kq^2/r^2"
+        ],
+        answer: 3
+    },
+    {
+        text: "23-5. The electric field at a distance of 10 cm from an isolated point charge of 2 × 10^-9 C is:",
+        image: "",
+        options: [
+            "a. 1.8 N/C",
+            "b. 180 N/C",
+            "c. 18 N/C",
+            "d. 1800 N/C",
+            "e. none of these"
+        ],
+        answer: 3
+    },
+    {
+        text: "23-6. A particle with a mass of 1.0 × 10^3 gm and charge of +1.0 μc is released from rest at one vertical plate of a capacitor as illustrated. If the electric field between the plates is 100 V/m, how far does the particle drop before it hits the second plate? Answer in cm.",
+        image: "23.6.png",
+        options: [
+            "a. 0.49",
+            "b. 0.98",
+            "c. 1.96",
+            "d. 4.9",
+            "e. 9.8"
+        ],
+        answer: 0
+    },
+    {
+        text: "23-7. Two point charges, q1 and q2, are placed a distance r apart. It is found that the electric field is zero at point P between the charges on the line segment connecting them. Then:",
+        image: "",
+        options: [
+            "a. q1 and q2 must have the same magnitude and sign",
+            "b. P must be midway between q1 and q2",
+            "c. q1 and q2 must have the same sign but may differ in magnitude",
+            "d. q1 and q2 must have equal magnitudes and opposite signs",
+            "e. q1 and q2 must have opposite signs and may differ magnitude"
+        ],
+        answer: 2
+    },
+    {
+        text: "23-8. A positive charge Q is at point A and another positive charge Q is at point B. The electric field at point P on the perpendicular bisector of AB as shown is:",
+        image: "23.8.png",
+        options: [
+            "a. ↑",
+            "b. ↓",
+            "c. →",
+            "d. ←",
+            "e. zero"
+        ],
+        answer: 2
+    },
+    {
+        text: "23-9. The units of E are equal to:",
+        image: "",
+        options: [
+            "a. J/(C∙m)",
+            "b. J/C",
+            "c. J∙C",
+            "d. J/m",
+            "e. none of these"
+        ],
+        answer: 0
+    },
+    {
+        text: "23-10. A positive charge Q is at point A and a negative charge –Q is at point B. The electric field at point P on the perpendicular bisector of AB as shown is:",
+        image: "23.10.png",
+        options: [
+            "a. ↑",
+            "b. ↓",
+            "c. →",
+            "d. ←",
+            "e. zero"
+        ],
+        answer: 1
+    },
+    {
+        text: "23-11. A particle with a mass of 1.0 × 10^-3 gm and charge of +1.0 μc is released from rest at the lower horizontal plate of a capacitor as illustrated. If the electric field between the plates is 100 V/m, what is the speed of the particle when it reaches the upper plate? Answer in m/s.",
+        image: "23.11.png",
+        options: [
+            "a. 1.0",
+            "b. 2.0",
+            "c. 3.0",
+            "d. 4.0",
+            "e. 5.0"
+        ],
+        answer: 2
+    },
+    {
+        text: "23-12. Two point charges are arranged as shown. Where could a third charge +1 C, be placed so that the net electrostatic force on it would be zero?",
+        image: "23.12.png",
+        options: [
+            "a. I only",
+            "b. I and II only",
+            "c. III only",
+            "d. I and III only",
+            "e. II only"
+        ],
+        answer: 2
+    },
+    {
+        text: "23-13. The magnitude of the force on a 0.02 μc point charge due to an electric field of 4000 N/C is:",
+        image: "",
+        options: [
+            "a. 80 N",
+            "b. 8 × 10^-5 N",
+            "c. 8 × 10^-3 N",
+            "d. 0.08 N",
+            "e. 2 × 10^11 N"
+        ],
+        answer: 1
+    },
+    {
+        text: "23-14. The diagram shows the electric field lines due to two charged parallel metal plates. Then:",
+        image: "23.14.png",
+        options: [
+            "a. the upper plate is positive and the lower plate is negative",
+            "b. a positive charge placed at X would experience the same force if it were placed at Y",
+            "c. a positive charge placed at X would experience a greater force than if it were placed at Z",
+            "d. a positive charge placed at X would experience less force than if it were placed at Z",
+            "e. a negative charge at X could have its weight balanced by the electrical force"
+        ],
+        answer: 1
+    },
+    {
+        text: "23-15. A point charge is placed in an electric field which varies with location. No force is exerted on this charge:",
+        image: "",
+        options: [
+            "a. at locations where the electric field is zero",
+            "b. at locations where the electric field strength is 1/(1.6 × 10^-19) N/C",
+            "c. if the charge is moving along a field line",
+            "d. if the charge is moving perpendicular to a field line",
+            "e. if the field is caused by an equal amount of positive and negative charge"
+        ],
+        answer: 0
+    },
+    {
+        text: "23-16. Two point charges, 8 × 10^-9 C and –2 ×10^-9 C are separated by 4 m. The electric field intensity (in N/C) midway between them is:",
+        image: "",
+        options: [
+            "a. 9 × 10^9",
+            "b. 13,500",
+            "c. 135,000",
+            "d. 36 × 10^-9",
+            "e. 22.5"
+        ],
+        answer: 4
+    },
+    {
+        text: "23-17. Choose the correct statement concerning electric fields:",
+        image: "",
+        options: [
+            "a. lines of E may cross",
+            "b. an electric dipole never experiences a torque due to E",
+            "c. an electric dipole experiences a net force due to a uniform E field",
+            "d. a point charge q, released from rest, will move along a line of E field",
+            "e. none of these"
+        ],
+        answer: 3
+    },
+    // ======= Chapter 24 =======
+    {
+        text: "24-1. Consider Gauss’s law: E∙dA = q/ε0.",
+        image: "",
+        options: [
+            "a. E must be the electric field due to the enclosed charge",
+            "b. if q = 0 then E = 0 everywhere on the Gaussian surface",
+            "c. if the charge inside consists of an electric dipole, then the integral is zero",
+            "d. E is everywhere parallel to dA along the surface",
+            "e. if a charge is placed outside the surface, then it cannot affect E along the surface"
+        ],
+        answer: 2
+    },
+    {
+        text: "24-2. Choose the INCORRECT statement:",
+        image: "",
+        options: [
+            "a. Gausss law holds in a vacuum",
+            "b. Gausss law states that the net number of lines crossing any closed surface in an outward direction is proportional to the net charge enclosed within the surface",
+            "c. Coulombs law can be derived from Gausss law and symmetry",
+            "d. Gausss law applies to a closed surface of any shape",
+            "e. according to Gausss law, if a closed surface encloses no charge, then the electric field must vanish everywhere on the Gaussian surface"
+        ],
+        answer: 4
+    },
+    {
+        text: "24-3. The outer surface of the cardboard center of a paper towel roll:",
+        image: "",
+        options: [
+            "a. is a possible Gaussian surface",
+            "b. cannot be a Gaussian surface because it encloses no charge",
+            "c. cannot be a Gaussian surface since it is an insulator",
+            "d. isnt a closed surface",
+            "e. none of the above"
+        ],
+        answer: 3
+    },
+    {
+        text: "24-4. A point charge is placed at the center of a spherical Gaussian surface. The flux E is changed if:",
+        image: "",
+        options: [
+            "a. the surface is replaced by a cube of the same volume",
+            "b. the sphere is replaced by a cube of one-tenth the volume",
+            "c. the point charge is moved off center (but still inside the original sphere)",
+            "d. the point charge is moved just outside the sphere",
+            "e. a second point charge is placed just outside the sphere"
+        ],
+        answer: 3
+    },
+    {
+        text: "24-5. Charge Q is distributed uniformly throughout an insulating sphere of radius R. The magnitude of the electric field at a point R/2 from the center is:",
+        image: "",
+        options: [
+            "a. Q/4πε0R^2",
+            "b. Q/πε0R^2",
+            "c. 3Q/4πε0R^2",
+            "d. Q/8πε0R^2",
+            "e. none of these"
+        ],
+        answer: 0
+    },
+    {
+        text: "24-6. A conducting sphere of radius 0.01 m has a charge of 1.0 × 10^-9 C deposited on it. The magnitude of the electric field in N/C just outside the surface of the sphere is:",
+        image: "",
+        options: [
+            "a. zero",
+            "b. 450",
+            "c. 900",
+            "d. 4500",
+            "e. 90,000"
+        ],
+        answer: 4
+    },
+    {
+        text: "24-7. A hollow conductor is positively charged. A small uncharged metal ball is lowered by a silk thread through a small opening in the top of the conductor and allowed to touch its inner surface. After the ball is removed, it will have:",
+        image: "",
+        options: [
+            "a. a positive charge",
+            "b. a negative charge",
+            "c. no appreciable charge",
+            "d. a charge whose sign depends on what part of the inner surface it touched",
+            "e. a charge whose sign depends on where the small hole is located in the conductor"
+        ],
+        answer: 2
+    },
+    {
+        text: "24-8. A solid insulating sphere of radius R contains a uniform volume distribution of positive charge. Which of the graphs below correctly gives E as a function or r?",
+        image: "",
+        options: [
+            "a. Graph A",
+            "b. Graph B",
+            "c. Graph C",
+            "d. Graph D",
+            "e. Graph E"
+        ],
+        answer: 2
+    },
+    {
+        text: "24-9. A wastepaper basket with a 0.15 m radius opening is in a uniform electric field of 300 N/C, perpendicular to the opening. The total flux through the sides and bottom, in N∙m^2/C, is:",
+        image: "",
+        options: [
+            "a. 0",
+            "b. 4.2",
+            "c. 21",
+            "d. 280",
+            "e. can’t tell without knowing the geometry of the sides and bottom"
+        ],
+        answer: 2
+    },
+    {
+        text: "24-10. 10 C of charge is placed on a spherical conducting shell. A –3 C point charge is placed at the center of the cavity. The net charge in coulombs on the outer surface of the shell is:",
+        image: "",
+        options: [
+            "a. 7",
+            "b. 3",
+            "c. 0",
+            "d. +3",
+            "e. +7"
+        ],
+        answer: 4
+    },
+    {
+        text: "24-11. 10 C of charge is placed on a spherical conducting shell. A 3 C point charge is placed at the center of the cavity. The net charge in coulombs on the inner surface of the shell is:",
+        image: "",
+        options: [
+            "a. 7",
+            "b. 3",
+            "c. 0",
+            "d. +3",
+            "e. +7"
+        ],
+        answer: 3
+    },
+    {
+        text: "24-12. Your physics instructor charges an electrostatic generator to 25 C, then carries it into the lecture hall. The net electric flux in N∙m^2/C through the lecture hall walls and floor and ceiling is:",
+        image: "",
+        options: [
+            "a. 0",
+            "b. 25 × 10^-6",
+            "c. 2.2 × 10^5",
+            "d. 2.8 × 10^6",
+            "e. can’t tell unless the lecture hall dimensions are given"
+        ],
+        answer: 3
+    },
+    {
+        text: "24-13. A 5.0 C point charge is placed at the center of a cube. The electric flux in N∙m^2/C through one side of the cube is:",
+        image: "",
+        options: [
+            "a. 0",
+            "b. 7.1 × 10^4",
+            "c. 9.4 × 10^4",
+            "d. 1.4 × 10^5",
+            "e. 5.6 × 10^5"
+        ],
+        answer: 2
+    },
+    {
+        text: "24-14. Positive charge Q is distributed uniformly throughout an insulating sphere of radius R, centered at the origin. A positive point charge Q is place at x = 2R on the x axis. The magnitude of the electric field at x = R/2 on the x axis is:",
+        image: "",
+        options: [
+            "a. Q/4πε0R^2",
+            "b. Q/8πε0R^2",
+            "c. Q/72πε0R^2",
+            "d. 17Q/72πε0R^2",
+            "e. none of these"
+        ],
+        answer: 2
+    },
+    {
+        text: "24-15. Charge Q is distributed uniformly throughout a spherical insulating shell. The net electric flux in N∙m^2/C through the outer surface of the shell is:",
+        image: "",
+        options: [
+            "a. 0",
+            "b. Q/ε0",
+            "c. 2Q/ε0",
+            "d. Q/4πε0",
+            "e. Q/2πε0"
+        ],
+        answer: 1
+    },
+
+    // ======= Chapter 25 =======
+    {
+        text: "25-1. An insulating rod 2 m long is parallel to a uniform 200 N/C electric field. The potential difference between its ends is:",
+        image: "",
+        options: [
+            "a. 200 V",
+            "b. 1.6 × 10^-17 V",
+            "c. 3.2 × 10^-17 V",
+            "d. 100 V",
+            "e. 400 V"
+        ],
+        answer: 4
+    },
+    {
+        text: "25-2. A metal sphere carries a charge of 5 × 10^-9 C and is at a potential of 400 V. The potential at the center of the sphere is:",
+        image: "",
+        options: [
+            "a. 400 V",
+            "b. 400 V (different unit/context)",
+            "c. 2 × 10^-6 V",
+            "d. zero",
+            "e. none of these"
+        ],
+        answer: 0
+    },
+    {
+        text: "25-3. The work is joules required to carry a 6.0 C charge from a 5.0 V equipotential surface to a 6.0 V equipotential surface and back again to the 5.0 V surface is:",
+        image: "",
+        options: [
+            "a. zero",
+            "b. 1.2 × 10^-5",
+            "c. 3.0 × 10^-5",
+            "d. 6.0 × 10^-5",
+            "e. 6.0 × 10^-6"
+        ],
+        answer: 0
+    },
+    {
+        text: "25-4. An electron is accelerated from rest through a potential difference V. Its final speed is proportional to:",
+        image: "",
+        options: [
+            "a. V",
+            "b. V^2",
+            "c. √V",
+            "d. 1/V",
+            "e. 1/√V"
+        ],
+        answer: 2
+    },
+    {
+        text: "25-5. During a lightning discharge, 30 C of charge moves through a potential difference of 1.0 × 10^8 V in 2.0 × 10^-2 s. The energy released by this lightning bolt is:",
+        image: "",
+        options: [
+            "a. 1.5 × 10^11 J",
+            "b. 3.0 × 10^9 J",
+            "c. 6.0 × 10^7 J",
+            "d. 3.3 × 10^6 J",
+            "e. 1500 J"
+        ],
+        answer: 1
+    },
+    {
+        text: "25-6. During a lightning discharge, 30 C of charge moves through a potential difference of 1.0 × 10^8 V in 2.0 × 10^-2 s. The power released by this lightning bolt is:",
+        image: "",
+        options: [
+            "a. 3.0 × 10^13 W",
+            "b. 1.5 × 10^11 W",
+            "c. 6.0 × 10^9 W",
+            "d. 3.3 × 10^8 W",
+            "e. 3.0 × 10^13 W"
+        ],
+        answer: 1
+    },
+    {
+        text: "25-7. Two large parallel conducting plates are separated by a distance d, placed in a vacuum, and connected to a source of potential difference V. A doubly charged oxygen ion starts from rest on the surface of one plate and accelerates to the other. If e denotes the electron charge, the final kinetic energy of this ion is:",
+        image: "",
+        options: [
+            "a. eV/2",
+            "b. eV/d",
+            "c. eVd",
+            "d. Vd/e",
+            "e. 2eV"
+        ],
+        answer: 4
+    },
+    {
+        text: "25-8. The potential difference between two points is 100 volts. If two coulombs of charge are transported from one of these points to the other, the work done is:",
+        image: "",
+        options: [
+            "a. 200 J",
+            "b. 100 J",
+            "c. 50 J",
+            "d. 100 V",
+            "e. 2 J"
+        ],
+        answer: 0
+    },
+    {
+        text: "25-9. If 500 J of work is required to carry a 40 C charge from one point to another, the potential difference between these two points is:",
+        image: "",
+        options: [
+            "a. 12.5 V",
+            "b. 20,000 V",
+            "c. 0.08 V",
+            "d. depends on the path",
+            "e. none of these"
+        ],
+        answer: 0
+    },
+    {
+        text: "25-10. A particle (mass m, charge q) is projected with speed v0 into the region between two parallel plates as shown. The potential difference between the two plates is V and their separation is d. The change in kinetic energy of the particle as it passes through this region is:",
+        image: "25.10.png",
+        options: [
+            "a. qV/d",
+            "b. 2qV/mv0^2",
+            "c. qV",
+            "d. mv0^2/2",
+            "e. –qV"
+        ],
+        answer: 4
+    },
+    {
+        text: "25-11. The two charges Q are fixed at the vertices of an equilateral triangle. If k = 1/4πε0, the work required to move q from the other vertex to the center of the line joining the fixed charges is:",
+        image: "25.11.png",
+        options: [
+            "a. zero",
+            "b. kQq/a",
+            "c. kQq/a^2",
+            "d. 2kQq/a",
+            "e. √2kQq/a"
+        ],
+        answer: 3
+    },
+    {
+        text: "25-12. Choose the correct statement:",
+        image: "",
+        options: [
+            "a. a proton tends to go from a region of low potential to a region of high potential",
+            "b. the potential of a negatively charged conductor must be negative",
+            "c. if E = 0 at a point P then V must be zero at P",
+            "d. if V = 0 at a point P then E must be zero at P",
+            "e. none of the above is correct"
+        ],
+        answer: 4
+    },
+    {
+        text: "25-13. A hollow metal sphere is charged to a potential V. The potential at its center is:",
+        image: "",
+        options: [
+            "a. V",
+            "b. 0",
+            "c. –V",
+            "d. 2V",
+            "e. πV"
+        ],
+        answer: 0
+    },
+    {
+        text: "25-14. Eight identical spherical raindrops are each at a potential V. They coalesce to make one spherical raindrop whose potential is:",
+        image: "",
+        options: [
+            "a. V/8",
+            "b. V/2",
+            "c. 2V",
+            "d. 4V",
+            "e. 8V"
+        ],
+        answer: 3
+    },
+    {
+        text: "25-15. An electron volt is the:",
+        image: "",
+        options: [
+            "a. force acting on an electron in a field of 1 N/C",
+            "b. force required to move an electron 1 meter",
+            "c. energy gained by an electron in moving through a potential difference of 1 volt",
+            "d. energy needed to move an electron through 1 meter in any electric field",
+            "e. work done when 1 coulomb of charge is moved through a potential difference of 1 volt"
+        ],
+        answer: 2
+    },
+    {
+        text: "25-16. Points R and T are at a distance d from each of two equal positive charges as shown. If k = 1/4πε0, the work required to move a test charge q from R to T is:",
+        image: "25.16.png",
+        options: [
+            "a. zero",
+            "b. kQq/d^2",
+            "c. kQq/d",
+            "d. kQq/(√2d)",
+            "e. kQq/(2d)"
+        ],
+        answer: 0
+    },
+    {
+        text: "25-17. Points R and T are at a distance d from each of two equal and opposite charges as shown. If k = 1/4πε0, the work required to move a negative test charge q from R to T is:",
+        image: "25.17.png",
+        options: [
+            "a. zero",
+            "b. kQq/d^2",
+            "c. kQq/d",
+            "d. kQq/(√2d)",
+            "e. kQq/(2d)"
+        ],
+        answer: 0
+    },
+    {
+        text: "25-18. Two conducting spheres, one having twice the diameter of the other, are separated by a distance large compared to their diameters. Initially, the smaller sphere had charge q and the larger sphere was uncharged. If the spheres are now connected by a long thin wire:",
+        image: "25.18.png",
+        options: [
+            "a. 1 and 2 have the same potential",
+            "b. 2 has twice the potential as 1",
+            "c. 2 has half the potential of 1",
+            "d. 1 and 2 have the same charge",
+            "e. all of the charge is dissipated"
+        ],
+        answer: 0
+    },
+    {
+        text: "25-19. An electron has charge e and mass m. A proton has charge e and mass 1840 m. A proton volt is equal to:",
+        image: "",
+        options: [
+            "a. 1 eV",
+            "b. 1840 eV",
+            "c. (1/1840) eV",
+            "d. √1840 eV",
+            "e. (1/√1840) eV"
+        ],
+        answer: 0
+    },
+    {
+        text: "25-20. A region of space has a scale potential function V(r) = 6 Ar^2, where r is the distance from the origin. Calculate the force acting on a small charge +q anywhere in the same region.",
+        image: "",
+        options: [
+            "a. zero",
+            "b. 12 Aqr outwards",
+            "c. 12 Aqr inwards",
+            "d. 2 Aqr^3 outwards",
+            "e. 2 Aqr^3 inwards"
+        ],
+        answer: 2
+    },
+    {
+        text: "25-21. Three charges of +0.1 C each are placed on the corners of an equilateral triangle, 1.0 m on a side. If energy were supplied at the rate of 1.0 kW, how many days would be required to move one of the charges onto the midpoint of the line joining the other two, which remain stationary?",
+        image: "",
+        options: [
+            "a. 1.04",
+            "b. 2.08",
+            "c. 3.12",
+            "d. 6.24",
+            "e. none of these"
+        ],
+        answer: 1
+    },
+    // ======= Chapter 26 =======
+    {
+        text: "26-1. A capacitor stores 10 C of charge with a potential difference of 40 V between its plates. The capacitance is:",
+        image: "",
+        options: [
+            "a. 400 F",
+            "b. 4 F",
+            "c. 0.20 F",
+            "d. 0.25 F",
+            "e. 200 F"
+        ],
+        answer: 3
+    },
+    {
+        text: "26-2. A parallel plate capacitor is charged and then disconnected from the source. Using insulating handles, the plates are brought closer together. Therefore:",
+        image: "",
+        options: [
+            "a. the charge on each plate increased",
+            "b. the charge on each plate decreased",
+            "c. the potential difference between the plates increased",
+            "d. the potential difference between the plates decreased",
+            "e. the capacitance decreased"
+        ],
+        answer: 3
+    },
+    {
+        text: "26-3. A battery is used to charge a parallel plate capacitor after which it is disconnected. Then the plates are pulled apart to twice their original separation. This process will double the:",
+        image: "",
+        options: [
+            "a. capacitance",
+            "b. surface charge density on each plate",
+            "c. stored energy",
+            "d. electric field between the two places",
+            "e. charge on each plate"
+        ],
+        answer: 2
+    },
+    {
+        text: "26-4. A 200 μF capacitor is charged to 200 V. Its stored energy is:",
+        image: "",
+        options: [
+            "a. 4000 J",
+            "b. 4 J",
+            "c. 0.4 J",
+            "d. 2000 J",
+            "e. 0.1 J"
+        ],
+        answer: 2
+    },
+    {
+        text: "26-5. The capacitance of a parallel plate capacitor is:",
+        image: "",
+        options: [
+            "a. proportional to the plate area",
+            "b. proportional to the amount of charge stored",
+            "c. independent of any material inserted between the plates",
+            "d. proportional to the potential difference between the plates",
+            "e. proportional to the plate separation"
+        ],
+        answer: 0
+    },
+    {
+        text: "26-6. To charge a 6 μF capacitor with 9 μC requires a source of potential difference:",
+        image: "",
+        options: [
+            "a. 0.67 V",
+            "b. 1.5 V",
+            "c. 3.0 V",
+            "d. 54 V",
+            "e. none of these"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-7. If both the plate area and the plate separation of a parallel plate capacitor are doubled, the capacitance will be:",
+        image: "",
+        options: [
+            "a. doubled",
+            "b. halved",
+            "c. unchanged",
+            "d. tripled",
+            "e. quadrupled"
+        ],
+        answer: 2
+    },
+    {
+        text: "26-8. A charged capacitor stores 10 C at 40 V. Its stored energy is:",
+        image: "",
+        options: [
+            "a. 400 J",
+            "b. 4 J",
+            "c. 0.2 J",
+            "d. 2.5 J",
+            "e. 200 J"
+        ],
+        answer: 4
+    },
+    {
+        text: "26-9. Let Q denote charge, V denote potential difference and U denote stored energy. Of these quantities, capacitors in parallel must have the same:",
+        image: "",
+        options: [
+            "a. Q only",
+            "b. V only",
+            "c. U only",
+            "d. Q and U only",
+            "e. V and U only"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-10. The two capacitors shown each have a capacitance of 1 μF. Their total stored energy is:",
+        image: "26.10.png",
+        options: [
+            "a. 0.01 J",
+            "b. 0.02 J",
+            "c. 0.04 J",
+            "d. 0.06 J",
+            "e. none of these"
+        ],
+        answer: 2
+    },
+    {
+        text: "26-11. A 7 μF and a 3 μF capacitor are each charged to a potential difference of 100 V. The positive terminal of the 3 μF capacitor is then connected to the negative terminal of the 7 μF capacitor and the negative terminal of the 3 μF capacitor is connected to the positive terminal of 7 μF capacitor. What total energy is now stored on the two capacitor system? Answer in J.",
+        image: "",
+        options: [
+            "a. 0",
+            "b. 8.0 × 10^-3",
+            "c. 1.6 × 10^-2",
+            "d. 4.0 × 10^-2",
+            "e. 5.0 × 10^-2"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-12. What is the equivalent capacitance of the illustrated combination? Answer in μF.",
+        image: "26.12.png",
+        options: [
+            "a. 1.3",
+            "b. 4.1",
+            "c. 5.3",
+            "d. 11.4",
+            "e. 12.0"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-13. Two capacitors are charged to voltages V1 and V2 and then the capacitors are connected together as illustrated. What is the final energy stored in the two capacitors? Answer in μJ.",
+        image: "26.13.png",
+        options: [
+            "a. 900",
+            "b. 300",
+            "c. 675",
+            "d. 1400",
+            "e. 1800"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-14. Each of the four capacitors shown is 500 μF. The voltmeter reads 1000 V. The magnitude of the charge, in coulombs, on each capacitor plate is:",
+        image: "26.14.png",
+        options: [
+            "a. 0.2",
+            "b. 0.5",
+            "c. 20",
+            "d. 50",
+            "e. none of these"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-15. What is the equivalent capacitance of the illustrated combination? Answer in μF.",
+        image: "26.15.png",
+        options: [
+            "a. 0.57",
+            "b. 1.74",
+            "c. 14.4",
+            "d. 16",
+            "e. 20"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-16. Each of the three 25 μF capacitors shown is initially uncharged. How many coulombs pass through the ammeter A after the switch s is closed?",
+        image: "26.16.png",
+        options: [
+            "a. 0.10",
+            "b. 0.30",
+            "c. 10",
+            "d. 0.033",
+            "e. none of these"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-17. The diagram shown six identical 6 μF capacitors. The capacitance between “a” and “b” is:",
+        image: "26.17.png",
+        options: [
+            "a. 3 μF",
+            "b. 4 μF",
+            "c. 6 μF",
+            "d. 9 μF",
+            "e. 1 μF"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-18. Capacitors A and B are identical. Capacitor A is charged so it stores 4 J of energy and capacitor B is uncharged. The two capacitors are then connected as indicated by the dotted lines. The total stored energy in the capacitors is now:",
+        image: "26.18.png",
+        options: [
+            "a. 16 J",
+            "b. 8 J",
+            "c. 4 J",
+            "d. 2 J",
+            "e. 1 J"
+        ],
+        answer: 3
+    },
+    {
+        text: "26-19. A 2 μF and a 1 μF capacitor are connected in series and charged from a battery. They store ENERGIES P and Q respectively. When disconnected and charged separately using the same battery, they have ENERGIES R and S respectively. Then:",
+        image: "",
+        options: [
+            "a. R > P > S > Q",
+            "b. P > Q > R > S",
+            "c. P > R > Q > S",
+            "d. P > R > S > Q",
+            "e. R > S > Q > P"
+        ],
+        answer: 4
+    },
+    {
+        text: "26-20. Two parallel plate capacitors with the same plate area but different capacitance are connected in parallel to a battery. Both capacitors are filled with air. The quantity that is the same for both capacitors when they are fully charged is:",
+        image: "",
+        options: [
+            "a. potential difference",
+            "b. energy density",
+            "c. electric field between the plates",
+            "d. charge on the positive plate",
+            "e. plate separation"
+        ],
+        answer: 0
+    },
+    {
+        text: "26-21. Two parallel plate capacitors with different plate separation but the same capacitance are connected in series to a battery. Both capacitors are filled with air. The quantity that is NOT the same for both capacitors when they are fully charged is:",
+        image: "",
+        options: [
+            "a. potential difference",
+            "b. stored energy",
+            "c. electric field between the plates",
+            "d. charge on the positive plates",
+            "e. dielectric constant"
+        ],
+        answer: 2
+    },
+    {
+        text: "26-22. An air filled parallel plate capacitor has a capacitance of 1 pF. The plate separation is then doubled and a wax dielectric is inserted, completely filling the space between the plates. As a result, the capacitance becomes 2 pF. The dielectric constant of the wax is:",
+        image: "",
+        options: [
+            "a. 0.25",
+            "b. 0.5",
+            "c. 2.0",
+            "d. 4.0",
+            "e. 8.0"
+        ],
+        answer: 3
+    },
+    {
+        text: "26-23. Suppose one has available: two sheets of copper, a sheet of mica (0.1 mm, λ = 6), a sheet of glass (2 mm, λ = 7), a slab of paraffin (1 cm, λ = 2). To obtain the largest capacitance, place between the two copper sheets:",
+        image: "",
+        options: [
+            "a. a 1 mm gap of air",
+            "b. the mica",
+            "c. the glass",
+            "d. the paraffin",
+            "e. the mica, glass and paraffin"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-24. A parallel plate capacitor, with air dielectric, is charged by a battery after which the battery is disconnected. A slab of glass dielectric is then slowly inserted between the plates. As it is being inserted:",
+        image: "",
+        options: [
+            "a. a force repels the glass out of the capacitor",
+            "b. a force attracts the glass into the capacitor",
+            "c. no force acts on the glass",
+            "d. a net charge appears on the glass",
+            "e. the glass makes the plates repel each other"
+        ],
+        answer: 1
+    },
+    {
+        text: "26-25. Two capacitors are identical except that one is filled with air and the other with oil. Both capacitors carry the same charge. The ratio of the fields E air/E oil is:",
+        image: "",
+        options: [
+            "a. between 0 and 1",
+            "b. 0",
+            "c. 1",
+            "d. between 1 and infinity",
+            "e. infinite"
+        ],
+        answer: 3
+    },
+
+    // ======= Chapter 27 =======
+    {
+        text: "27-1. Current is a measure of:",
+        image: "",
+        options: [
+            "a. force that moves a charge past a point",
+            "b. resistance to the movement of a charge past a point",
+            "c. energy used to move a charge past a point",
+            "d. amount of charge that moves past a point per time",
+            "e. speed with which a charge moves past a point"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-2. The rate of flow of charge has units:",
+        image: "",
+        options: [
+            "a. kilowatt hour",
+            "b. ampere",
+            "c. coulomb",
+            "d. volt",
+            "e. ohm"
+        ],
+        answer: 1
+    },
+    {
+        text: "27-3. Two conductors are made of the same material and have the same length. Conductor A is a solid wire of diameter 1 mm. Conductor B is a hollow tube of inside diameter 1 mm and outside diameter 2 mm. The ratio of their resistance, RA/RB, is:",
+        image: "",
+        options: [
+            "a. 1",
+            "b. √2",
+            "c. 2",
+            "d. 3",
+            "e. 4"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-4. If the wires to a speaker are replaced by new ones which are twice as long and have twice the diameters, then the resistance:",
+        image: "",
+        options: [
+            "a. remains unchanged",
+            "b. is doubled",
+            "c. is halved",
+            "d. is increased by a factor of four",
+            "e. none of the above is correct"
+        ],
+        answer: 2
+    },
+    {
+        text: "27-5. The copper conductor which would have the least resistance would be:",
+        image: "",
+        options: [
+            "a. thin, long and hot",
+            "b. thick, short and cool",
+            "c. thick, long and hot",
+            "d. thin, short and cool",
+            "e. thin, short and hot"
+        ],
+        answer: 1
+    },
+    {
+        text: "27-6. The resistance of a rod does NOT depend upon its:",
+        image: "",
+        options: [
+            "a. temperature",
+            "b. material",
+            "c. length",
+            "d. conductivity",
+            "e. shape of its (fixed area) cross-sectional"
+        ],
+        answer: 4
+    },
+    {
+        text: "27-7. A certain wire has resistance R. Another wire, of the same material, has half the length and half the diameter of the first wire. The resistance of the second wire is:",
+        image: "",
+        options: [
+            "a. R/4",
+            "b. R/2",
+            "c. R",
+            "d. 2R",
+            "e. 4R"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-8. A cylindrical copper rod has resistance R. It is reformed to twice its original length with no change of volume. Its new resistance is:",
+        image: "",
+        options: [
+            "a. R",
+            "b. 2R",
+            "c. 4R",
+            "d. 8R",
+            "e. R/2"
+        ],
+        answer: 2
+    },
+    {
+        text: "27-9. The units of resistivity are:",
+        image: "",
+        options: [
+            "a. ohm",
+            "b. ohm∙meter",
+            "c. ohm/meter",
+            "d. ohm/meter^2",
+            "e. none of these"
+        ],
+        answer: 1
+    },
+    {
+        text: "27-10. “Conductivity” is:",
+        image: "",
+        options: [
+            "a. the same as resistivity, it is just more convent to use for good conductors",
+            "b. expressed in Ω^-1",
+            "c. equal to 1/resistance",
+            "d. expressed in Ω^-1∙m^-1",
+            "e. not a meaningful quantity for an insulator"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-11. A 20 ohm resistor has a constant current of 5 ampere. How many coulombs flow through this resistor in 4 minute?",
+        image: "",
+        options: [
+            "a. 20",
+            "b. 40",
+            "c. 200",
+            "d. 1200",
+            "e. 2400"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-12. The mechanical equivalent of heat is 1 cal = 4.18 J. A heating coil, connected to a 120 V source, delivers 60,000 calories in 10 minutes. The current in the coil is:",
+        image: "",
+        options: [
+            "a. 0.83 A",
+            "b. 2 A",
+            "c. 3.5 A",
+            "d. 20 A",
+            "e. 50 A"
+        ],
+        answer: 2
+    },
+    {
+        text: "27-13. Which of the following graphs best represents the current-voltage relationship of an incandescent light bulb?",
+        image: "",
+        options: [
+            "a. Graph a",
+            "b. Graph b",
+            "c. Graph c",
+            "d. Graph d",
+            "e. Graph e"
+        ],
+        answer: 0
+    },
+    {
+        text: "27-14. A nichrome wire is 1 m long and 1 mm^2 in cross-sectional area. When connected to a potential difference of 2 V, a current of 4 A exists in the wire. The resistivity of this nichrome is:",
+        image: "",
+        options: [
+            "a. 10^-7 Ω∙m",
+            "b. 2 × 10^-7 Ω∙m",
+            "c. 4 × 10^-7 Ω∙m",
+            "d. 5 × 10^-7 Ω∙m",
+            "e. 8 × 10^-7 Ω∙m"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-15. An unknown resistor dissipates 0.5 W when connected to a 3 V potential difference. When connected to a 1 V potential difference, this resistor will dissipate:",
+        image: "",
+        options: [
+            "a. 0.5 W",
+            "b. 0.167 W",
+            "c. 1.5 W",
+            "d. 0.056 W",
+            "e. none of these"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-16. The mechanical equivalent of heat is 1 cal = 4.18 J. An electric immersion water heater, rated at 400 W, should heat a liter of water from 10℃ to 30℃ in about:",
+        image: "",
+        options: [
+            "a. 3.5 min",
+            "b. 1 min",
+            "c. 15 min",
+            "d. 45 min",
+            "e. 15 s"
+        ],
+        answer: 0
+    },
+    {
+        text: "27-17. What is the minimum size fuse which you should use to protect a 4 ohm speaker whose maximum tolerable power is specified to be 144 watts?",
+        image: "",
+        options: [
+            "a. 2 amp (would this be GROSS power?)",
+            "b. 5 amp",
+            "c. 6 amp",
+            "d. 8 amp",
+            "e. 10 amp"
+        ],
+        answer: 2
+    },
+    {
+        text: "27-18. Copper contains 8.4 × 10^28 free electrons/m^3. A copper wire of cross-sectional area 1 mm^2 carries a current of 1 A. The electron drift velocity is approximately:",
+        image: "",
+        options: [
+            "a. 3 × 10^8 m/s",
+            "b. 10^3 m/s",
+            "c. 1 m/s",
+            "d. 10^-4 m/s",
+            "e. 10^-23 m/s"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-19. Power is:",
+        image: "",
+        options: [
+            "a. energy × time",
+            "b. (volts)^2 × amps",
+            "c. (amps)^2 × volts",
+            "d. energy per unit time",
+            "e. (volts)^2 × resistance"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-20. A certain x-ray tube requires a current of 7 mA at a voltage of 80 kV. The power (in watts) dissipated is:",
+        image: "",
+        options: [
+            "a. 560",
+            "b. 5600",
+            "c. 26",
+            "d. 11.4",
+            "e. 87.5"
+        ],
+        answer: 0
+    },
+    {
+        text: "27-21. The current through a 1000 Ω resistor decreases linearly from 10 amperes to 5 amperes in 10 sec. What is the energy added to the resistor during this time? Answer in J.",
+        image: "",
+        options: [
+            "a. 2.6 × 10^5",
+            "b. 7.5 × 10^4",
+            "c. 6.0 × 10^5",
+            "d. 5.8 × 10^5",
+            "e. 1.0 × 10^6"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-22. A current of 0.5 amper exists in a 60 ohm lamp. The applied potential difference is:",
+        image: "",
+        options: [
+            "a. 15 V",
+            "b. 30 V",
+            "c. 60 V",
+            "d. 120 V",
+            "e. none of these"
+        ],
+        answer: 1
+    },
+    {
+        text: "27-23. A current of 0.3 A is passed through a lamp for 2 minutes using a 6 V power supply. The energy dissipated by this lamp during the 2 minutes is:",
+        image: "",
+        options: [
+            "a. 1.8 J",
+            "b. 12 J",
+            "c. 20 J",
+            "d. 36 J",
+            "e. 216 J"
+        ],
+        answer: 4
+    },
+    {
+        text: "27-24. Which one of the following quantities is correctly matched to its unit?",
+        image: "",
+        options: [
+            "a. power – kW∙h",
+            "b. energy – kW",
+            "c. potential difference – J/C",
+            "d. current – A/s",
+            "e. resistance – Ω/C"
+        ],
+        answer: 2
+    },
+    {
+        text: "27-25. It is better to send 10,000 kW of electric power long distances at 10,000 V rather than at 220 V because:",
+        image: "",
+        options: [
+            "a. there is less heating in the transmission wires",
+            "b. the resistance of the wires is less at high voltages",
+            "c. more current is transmitted at high voltages",
+            "d. the insulation is more effective at high voltages",
+            "e. the iR drop along the wires is greater at high voltage"
+        ],
+        answer: 0
+    },
+    {
+        text: "27-26. An ordinary light bulb is marked 60 watt, 120 volt. Its operating resistance is:",
+        image: "",
+        options: [
+            "a. 60 Ω",
+            "b. 120 Ω",
+            "c. 180 Ω",
+            "d. 240 Ω",
+            "e. 15 Ω"
+        ],
+        answer: 3
+    },
+    {
+        text: "27-27. A coffee pot is marked “120 volt, 600 watt”. In normal use, the current in it is:",
+        image: "",
+        options: [
+            "a. 2 A",
+            "b. 4 A",
+            "c. 5 A",
+            "d. 7.2 A",
+            "e. 0.2 A"
+        ],
+        answer: 2
+    },
+    {
+        text: "27-28. A resistor is connected to a constant voltage source with V = 100 volts. After connection the resistance of the resistor increases linearly from 1000 Ω to 1500 Ω in 10 seconds. What is the energy added to the resistor during this time? Answer in J.",
+        image: "",
+        options: [
+            "a. 17",
+            "b. 67",
+            "c. 81",
+            "d. 100",
+            "e. 167"
+        ],
+        answer: 2
+    },
+    // ======= Chapter 28 =======
+    {
+        text: "28-1. Two wires made of the same material have the same length but different diameter. They are connected in parallel to a battery. The quantity that is NOT the same for the wires is:",
+        image: "",
+        options: [
+            "a. the end-to-end potential difference",
+            "b. the current",
+            "c. the current density",
+            "d. the electric field",
+            "e. the electron drift velocity"
+        ],
+        answer: 1
+    },
+    {
+        text: "28-2. The positive terminal of two batteries with emfs of 14 V and 10 V respectively are connected together. The circuit is completed by connecting the negative terminals. If each battery has an internal resistance of 1.0 ohm, the rate in watts at which electrical energy is converted to chemical energy in the smaller battery is:",
+        image: "",
+        options: [
+            "a. 4",
+            "b. 14",
+            "c. 20",
+            "d. 24",
+            "e. 120"
+        ],
+        answer: 2
+    },
+    {
+        text: "28-3. Two wires made of the same material have the same length but different diameter. They are connected in series to a battery. The quantity that is the same for the wires is:",
+        image: "",
+        options: [
+            "a. the end-to-end potential difference",
+            "b. the current",
+            "c. the current density",
+            "d. the electric field",
+            "e. the electron drift velocity"
+        ],
+        answer: 1
+    },
+    {
+        text: "28-4. Resistances of 2.0, 4.0, and 6.0 are connected in series with a 24 V battery. The current in the 2.0 resistor is:",
+        image: "",
+        options: [
+            "a. 12 A",
+            "b. 4.0 A",
+            "c. 2.4 A",
+            "d. 2.0 A",
+            "e. 0.50 A"
+        ],
+        answer: 3
+    },
+    {
+        text: "28-5. A 2 ohm coil and a 4 ohm coil are connected in parallel to a 6 volt battery. The power dissipated by the 2 ohm coil is:",
+        image: "",
+        options: [
+            "a. 8 W",
+            "b. 6 W",
+            "c. 9 W",
+            "d. 18 W",
+            "e. none of these"
+        ],
+        answer: 3
+    },
+    {
+        text: "28-6. Three speakers are connected in parallel. Their resistances are 8 ohm, 8 ohm, and 4 ohm respectively. The total resistance of the three is:",
+        image: "",
+        options: [
+            "a. 16 ohms",
+            "b. 20 ohms",
+            "c. 4 ohms",
+            "d. 12 ohms",
+            "e. 2 ohms"
+        ],
+        answer: 4
+    },
+    {
+        text: "28-7. In the figure, voltmeter V1 reads 600 V, voltmeter V2 reads 580 V, and ammeter A reads 100 A. The power wasted in the transmission line connecting the power house to the consumer is:",
+        image: "28.7.png",
+        options: [
+            "a. 1 kW",
+            "b. 2 kW",
+            "c. 58 kW",
+            "d. 59 kW",
+            "e. 60 kW"
+        ],
+        answer: 1
+    },
+    {
+        text: "28-8. The equivalent resistance between points A and B of the circuit shown is:",
+        image: "28.8.png",
+        options: [
+            "a. 3 Ω",
+            "b. 4.5 Ω",
+            "c. 6 Ω",
+            "d. 3 Ω",
+            "e. 2.5 Ω"
+        ],
+        answer: 4
+    },
+    {
+        text: "28-9. Two 110 V light bulbs, one “25 W” and the other “100 W”, are connected in series to a 110 V source. Then:",
+        image: "",
+        options: [
+            "a. the current in the 100 W bulb is more than that in the 25 W bulb",
+            "b. the current in the 100 W bulb is less than that in the 25 W bulb",
+            "c. both bulbs will light with equal brightness",
+            "d. each bulb will have a potential difference of 55 V",
+            "e. none of the above"
+        ],
+        answer: 4
+    },
+    {
+        text: "28-10. You have two resistors, N and S. N is a normal resistor with resistance eight ohms. S is a special resistor whose resistance is proportional to the square of the current passing through it. When the current through S is one ampere, its resistance is two ohms. Both resistors are connected to a sixteen volt battery as shown. What is the total power dissipation in N and S? Answers in watts.",
+        image: "28.10.png",
+        options: [
+            "a. 16",
+            "b. 32",
+            "c. 64",
+            "d. 128",
+            "e. 144"
+        ],
+        answer: 2
+    },
+    {
+        text: "28-11. A DC generator supplies electrical current to three loads by way of a distribution network shown in the above diagram. Each load acts as a simple resistance obeying Ohms Law, with Load #1 drawing 20 amps; Load #2, 30 amps; and Load #3, 40 amps. There is a voltage of 225 volts across the output of the generator and the resistances of the connecting wires are shown. If there is not a resistance indicated for a length of wire you should assume it has no resistance. What is the voltage drop across Load #2? Answers in volts.",
+        image: "28.11.png",
+        options: [
+            "a. 224",
+            "b. 218",
+            "c. 214",
+            "d. 212",
+            "e. 207"
+        ],
+        answer: 1
+    },
+    {
+        text: "28-12. Each of the resistors in the circuit shown is 12 Ω. The resistance of the entire circuit is:",
+        image: "28.12.png",
+        options: [
+            "a. 5.76 Ω",
+            "b. 25 Ω",
+            "c. 48 Ω",
+            "d. 120 Ω",
+            "e. none of these"
+        ],
+        answer: 1
+    },
+    {
+        text: "28-13. By using only two resistors, R1 and R2, a student is able to obtain resistances of 3 Ω, 4 Ω, 12 Ω, and 16 Ω. The values of R1 and R2 are (in ohms):",
+        image: "",
+        options: [
+            "a. 3, 4",
+            "b. 2, 12",
+            "c. 3, 16",
+            "d. 4, 12",
+            "e. 4, 16"
+        ],
+        answer: 3
+    },
+    {
+        text: "28-14. Resistor A has twice the resistance of resistor B. They are connected in parallel to a battery. The ratio of the power dissipated by A to that by B is:",
+        image: "",
+        options: [
+            "a. 1 : 4",
+            "b. 1 : 2",
+            "c. 1 : 1",
+            "d. 2 : 1",
+            "e. 4 : 1"
+        ],
+        answer: 1
+    },
+    {
+        text: "28-15. In the diagrams below, all bulbs are identical and all cells are identical. In which circuit (A, B, C, D, E) will each bulb glow with the same brightness as in circuit X? The cells have negligible internal r.",
+        image: "28.15.2.png",
+        options: [
+            "a. Circuit A",
+            "b. Circuit B",
+            "c. Circuit C",
+            "d. Circuit D",
+            "e. Circuit E"
+        ],
+        answer: 3
+    },
+    {
+        text: "28-16. A series circuit consists of a battery with internal resistance r and an external resistor R. If these two resistances are equal (r = R) then the heat dissipated per unit time by the internal resistance r is:",
+        image: "",
+        options: [
+            "a. the same as by R",
+            "b. half that by R",
+            "c. twice that by R",
+            "d. one third that by R",
+            "e. need to know the emf to answer the question"
+        ],
+        answer: 0
+    },
+    {
+        text: "28-17. The circuit shown was wired for the purpose of measuring the resistance of the lamp L. Inspection shows that:",
+        image: "28.17.png",
+        options: [
+            "a. voltmeter V and rheostat R should be interchanged",
+            "b. the circuit is satisfactory",
+            "c. the ammeter A should be in parallel with R, not L",
+            "d. the meters, V and A, should be interchanged",
+            "e. L and V should be interchanged"
+        ],
+        answer: 3
+    },
+    {
+        text: "28-18. Suppose the current charging a capacitor is kept constant. Which graph below correctly gives the potential difference V across the capacitor as a function of time?",
+        image: "",
+        options: [
+            "a. Graph a",
+            "b. Graph b",
+            "c. Graph c",
+            "d. Graph d",
+            "e. Graph e"
+        ],
+        answer: 2
+    },
+    {
+        text: "28-19. An initially uncharged capacitor C is connected in series with resistor R. This combination is then connected to a battery of emf V0. Sufficient time elapses so that a steady state is reached. Which of the following statements is NOT true?",
+        image: "",
+        options: [
+            "a. the time constant is independent of V0",
+            "b. the final charge on C is independent of R",
+            "c. the total energy dissipated by R is independent of R",
+            "d. the total energy dissipated by R is independent of V0",
+            "e. the initial current (just after the battery was connected) is independent of C"
+        ],
+        answer: 3
+    },
+    {
+        text: "28-20. A charged capacitor is being discharged through a resistor. At the end of one time constant the charge has been reduced by (1 - 1/e) = 63% of its initial value. At the end of two time constants the charge has been reduced by what percent of its initial value?",
+        image: "",
+        options: [
+            "a. 82 %",
+            "b. 86 %",
+            "c. 100 %",
+            "d. between 90 % and 100 %",
+            "e. 40 %"
+        ],
+        answer: 1
+    },
+    {
+        text: "28-21. In the capacitor discharge formula q = q e^(-t/RC) the symbol t means:",
+        image: "",
+        options: [
+            "a. the time constant",
+            "b. the time it takes for C to lose the fraction 1/e of its initial charge",
+            "c. the time it takes for C to lose the fraction (1 - 1/e) of its initial charge",
+            "d. the time it takes for C to lose essentially all of its initial charge",
+            "e. none of the above"
+        ],
+        answer: 4
+    },
+    {
+        text: "28-22. The time constant RC has units of:",
+        image: "",
+        options: [
+            "a. second/farad",
+            "b. second/ohm",
+            "c. 1/second",
+            "d. second/watt",
+            "e. none of these"
+        ],
+        answer: 4
+    },
+    {
+        text: "28-23. In an antique automobile, a 6 volt battery supplies a total of 48 W to two headlights in parallel. The resistance (in ohms) of each bulb is:",
+        image: "",
+        options: [
+            "a. 0.67",
+            "b. 1.5",
+            "c. 3",
+            "d. 4",
+            "e. 8"
+        ],
+        answer: 1
+    },
+    {
+        text: "28-24. A battery B, two resistors R, a large capacitor C and a switch S are connected as shown. At time t = 0 the switch is closed, having been open for a long time. Ammeter A measures current flow in milliamperes (ma).",
+        image: "28.24.png",
+        options: [
+            "a. The initial current reading is 1 ma",
+            "b. The initial current reading is 4 ma",
+            "c. The reading is 4 ma after several minutes",
+            "d. The capacitor voltage is 100 after several minutes",
+            "e. The capacitor voltage is 0 after several minutes"
+        ],
+        answer: 1
+    },
+    {
+        text: "28-25. In the circuit shown, both resistors have the same value R. Suppose switch S is closed. When it is then opened, the circuit has a time constant Ta. Conversely, suppose S is open. When it is then closed, the circuit has a time constant Tb. The ratio Ta/Tb is:",
+        image: "28.25.png",
+        options: [
+            "a. 1",
+            "b. 2",
+            "c. 0.5",
+            "d. 0.667",
+            "e. 1.5"
+        ],
+        answer: 1
+    },
+    {
+        text: "28-26. In the circuit shown, the capacitor is initially uncharged. At t = 0, switch S is closed. If t denotes the time constant, what is the approximate current through the 3 Ω resistor when t = t/100?",
+        image: "28.26.png",
+        options: [
+            "a. 3/8 A",
+            "b. 1/2 A",
+            "c. 3/4 A",
+            "d. 1 A",
+            "e. 3/2 A"
+        ],
+        answer: 3
+    },
+    {
+        text: "28-27. When switch S is open, the ammeter in the circuit shown reads 2.0 A. When S is closed, the ammeter reading will:",
+        image: "28.27.png",
+        options: [
+            "a. increase slightly",
+            "b. remain the same",
+            "c. decrease slightly",
+            "d. approximately double",
+            "e. approximately halve"
+        ],
+        answer: 0
+    },
+    {
+        text: "28-28. The current in the 5.0 Ω resistor in the circuit shown is:",
+        image: "28.28.png",
+        options: [
+            "a. 0.42 A",
+            "b. 0.67 A",
+            "c. 1.5 A",
+            "d. 2.4 A",
+            "e. 3.0 A"
+        ],
+        answer: 2
+    },
+    {
+        text: "28-29. Ideal batteries values in ohms and volts. Calculate the magnitude of the ratio between the currents in the two batteries I2/I1.",
+        image: "28.29.png",
+        options: [
+            "a. 47",
+            "b. 2.1 × 10^-2",
+            "c. 1.3",
+            "d. 0.78",
+            "e. 10"
+        ],
+        answer: 4
+    },
+    {
+        text: "28-30. Your prof wired up this little electrical circuit. Work out the current flowing through his 1.50 volt battery. The resistor values in ohms are shown except for one marked R. Its value is classified! The voltmeter, V, carries no current and reads 0.200 volt. What is the reading on the ammeter, A? (Answers in milliamperes)",
+        image: "28.30.png",
+        options: [
+            "a. 1.65",
+            "b. 2.50",
+            "c. 2.90",
+            "d. 2.30",
+            "e. 1.25"
+        ],
+        answer: 2
+    },
+    {
+        text: "28-31. We live in an electrical society, and even an artsman should recall Ohms Law (V = IR) and how to combine resistors in series (R = R1 + R2) or in parallel (1/R = 1/R1 + 1/R2), so I dont need to remind you of those facts, do I? Help the artsman decide what fraction of the current flowing out of the battery flows through one of the two ohm resistors.",
+        image: "28.31.png",
+        options: [
+            "a. 1/2",
+            "b. 2/11",
+            "c. 1/4",
+            "d. 2/5",
+            "e. 2/3"
+        ],
+        answer: 2
+    },
+    {
+        text: "28-32. A battery maintains two volts between points a and b. The value of the resistors are shown in ohms. Ammeter A1 reads 8 milliamperes and ammeter A2 reads zero. What is the value of R1, in ohms?",
+        image: "28.32.png",
+        options: [
+            "a. 33.3",
+            "b. 50",
+            "c. 66.7",
+            "d. 166.7",
+            "e. 300"
+        ],
+        answer: 0
+    },
+    {
+        text: "28-33. The sum of the currents flowing into a junction equals the sum of the currents flowing out of the junction expresses:",
+        image: "",
+        options: [
+            "a. Newtons third law",
+            "b. Ohms law",
+            "c. Newtons second law",
+            "d. conservation of energy",
+            "e. conservation of charge"
+        ],
+        answer: 4
+    },
+
+    // ======= Chapter 29 =======
+    {
+        text: "29-1. A stationary negative electric charge is shown below between the poles of a stationary horseshoe magnet. The magnetic force on the charge",
+        image: "29.1.png",
+        options: [
+            "a. points upward",
+            "b. points downward",
+            "c. points into the paper",
+            "d. points out of the paper",
+            "e. is zero"
+        ],
+        answer: 4
+    },
+    {
+        text: "29-2. A magnetic field exerts a force on a charged particle:",
+        image: "",
+        options: [
+            "a. always",
+            "b. never",
+            "c. if the particle is moving across the field lines",
+            "d. if the particle is moving along the field lines",
+            "e. if the particle is at rest"
+        ],
+        answer: 2
+    },
+    {
+        text: "29-3. A magnetic field is directed into the page. A positively charged particle is moving in the +x direction through the field as shown. The net force on the particle can be made zero by applying an electric field in what direction?",
+        image: "29.3.png",
+        options: [
+            "a. +y",
+            "b. -y",
+            "c. +x",
+            "d. -x",
+            "e. perpendicular to the page"
+        ],
+        answer: 1
+    },
+    {
+        text: "29-4. An electron is moving east in a region where the magnetic field is west. The magnetic force exerted on the electron is:",
+        image: "",
+        options: [
+            "a. zero",
+            "b. up",
+            "c. down",
+            "d. north",
+            "e. south"
+        ],
+        answer: 0
+    },
+    {
+        text: "29-5. A magnetic field CANNOT:",
+        image: "",
+        options: [
+            "a. exert a force on a charge",
+            "b. accelerate a charge",
+            "c. change the momentum of a charge",
+            "d. change the kinetic energy of a charge",
+            "e. exist"
+        ],
+        answer: 3
+    },
+    {
+        text: "29-6. A proton, traveling perpendicular to a magnetic field, experiences the same force as an alpha particle which is also traveling perpendicular to the same field. The ratio of their speeds, v proton/v alpha is:",
+        image: "",
+        options: [
+            "a. 0.5",
+            "b. 1",
+            "c. 2",
+            "d. 4",
+            "e. 8"
+        ],
+        answer: 2
+    },
+    {
+        text: "29-7. A proton, traveling perpendicular to a magnetic field, follows a circular path with the same radius as an alpha particle which is also traveling perpendicular to the same field. The ratio of their speeds, v proton/v alpha is:",
+        image: "",
+        options: [
+            "a. 0.5",
+            "b. 1",
+            "c. 2",
+            "d. 4",
+            "e. 8"
+        ],
+        answer: 2
+    },
+    {
+        text: "29-8. A uniform magnetic field is directed into the page. A charged particle, moving in the plane of the page, follows a clock-wise spiral of decreasing radius as shown. A reasonable explanation is:",
+        image: "29.8.png",
+        options: [
+            "a. the charge is positive and slowing down",
+            "b. the charge is negative and slowing down",
+            "c. the charge is positive and speeding up",
+            "d. the charge is negative and speeding up",
+            "e. none of the above"
+        ],
+        answer: 1
+    },
+    {
+        text: "29-9. An electron is launched with velocity v in a uniform magnetic field B. The angle θ between v and B is between 0º and 90º. As a result, the electron follows a helix, its velocity vector v returning to its initial value in a time interval of how many seconds?",
+        image: "",
+        options: [
+            "a. 2πm/eB",
+            "b. 2πmv/eB",
+            "c. 2πmv sin θ/eB",
+            "d. 2πmv cos θ/eB",
+            "e. none of these"
+        ],
+        answer: 0
+    },
+    {
+        text: "29-10. An electron enters a region of uniform perpendicular E and B fields. It is observed that the velocity v of the electron is unaffected. A possible explanation is:",
+        image: "",
+        options: [
+            "a. v is parallel to E and has magnitude E/B",
+            "b. v is parallel to B",
+            "c. v is perpendicular to both E and B and has magnitude B/E",
+            "d. v is perpendicular to both E and B and has magnitude E/B",
+            "e. the given situation is impossible"
+        ],
+        answer: 3
+    },
+    {
+        text: "29-11. An electron travels due south through a vacuum in a region of uniform magnetic field B which is also directed due south. It will:",
+        image: "",
+        options: [
+            "a. be unaffected by the field",
+            "b. speed up",
+            "c. slow down",
+            "d. follow a right-handed helical path",
+            "e. follow a left-handed helical path"
+        ],
+        answer: 0
+    },
+    {
+        text: "29-12. The magnetic torque exerted on a flat current-carrying loop of wire by a uniform magnetic field B is:",
+        image: "",
+        options: [
+            "a. maximum when the plane of the loop is perpendicular to B",
+            "b. maximum when the plane of the loop is parallel to B",
+            "c. dependent on the shape of the loop for a fixed loop area",
+            "d. independent of the orientation of the loop",
+            "e. such as to rotate the loop around the B field lines"
+        ],
+        answer: 1
+    },
+    {
+        text: "29-13. Alfred E. Nueman constructs an experimental speaker drive. He takes the usual uniform concentric permanent magnet with a long thin cylindrical air gap. The magnetic field in this gap is directed radially outwards. Instead of winding a speaker coil on a thin tube fitting in this gap, he instead uses a thin copper tube with the electric current flowing along the tube walls between thick circular ring electrodes at each end. (The sketch shows the copper tube removed from the magnet for clarity.) When an audio signal is applied:",
+        image: "29.13.png",
+        options: [
+            "a. the tube is driven back and forth along its axis",
+            "b. the forces try to expand and contract the tube along its radius",
+            "c. the forces try to stretch and compress the tube along its axis",
+            "d. the forces try to twist the tube back and forth around its axis",
+            "e. there are no forces exerted on the tube"
+        ],
+        answer: 3
+    },
+    {
+        text: "29-14. The current is from left to right in the conductor shown. The magnetic field is into the page and point S is at a higher potential than point T. The charge carriers are:",
+        image: "29.14.png",
+        options: [
+            "a. positive",
+            "b. negative",
+            "c. neutral",
+            "d. absent",
+            "e. moving faster than usual"
+        ],
+        answer: 0
+    },
+    {
+        text: "29-15. Electrons (mass m, charge e) are accelerated from rest through a potential difference V and are then deflected by a perpendicular magnetic field B. The radius of the resulting electron trajectory is:",
+        image: "",
+        options: [
+            "a. (√2eV/m)/B",
+            "b. B√(2eVm)",
+            "c. (√2mV/e)/B",
+            "d. B√(2mV/e)",
+            "e. none of these"
+        ],
+        answer: 2
+    },
+    {
+        text: "29-16. Imagine this page is loosely mounted in a 3-ring binder with the rings at the left side. An electric current flows clockwise around the outer edge, and a uniform magnetic field is directed parallel to the page, from left to right. The magnetic forces acting on the page will cause the free right edge to:",
+        image: "",
+        options: [
+            "a. move toward you",
+            "b. move away from you",
+            "c. move to your right",
+            "d. move to your left",
+            "e. does not move"
+        ],
+        answer: 0
+    },
+    {
+        text: "29-17. A current of 3.0 A is clockwise around the outside edge of this page, which has an area of 5.8 × 10^-2 m^2. The magnetic dipole moment is:",
+        image: "",
+        options: [
+            "a. 3.0 A∙m^2, into the page",
+            "b. 3.0 A∙m^2, out of the page",
+            "c. 0.17 A∙m^2, into the page",
+            "d. 0.17 A∙m^2, out of the page",
+            "e. 0.17 A∙m^2, left to right"
+        ],
+        answer: 2
+    },
+    {
+        text: "29-18. The figure shows a uniform magnetic field B directed to the left and a wire carrying a current into the page. The magnetic force acting on the wire is:",
+        image: "29.18.png",
+        options: [
+            "a. toward the top of the page",
+            "b. toward the bottom of the page",
+            "c. toward the left",
+            "d. toward the right",
+            "e. zero"
+        ],
+        answer: 0
+    },
+    {
+        text: "29-19. The diagram shows a straight wire carrying a flow of electrons out of the page. The wire is between the poles of a permanent magnet. The direction of the magnetic force exerted on the wire is:",
+        image: "29.19.png",
+        options: [
+            "a. ↑",
+            "b. ↓",
+            "c. ←",
+            "d. →",
+            "e. into the page"
+        ],
+        answer: 1
+    },
+    {
+        text: "29-20. A cyclotron operates at a given magnetic field and frequency. If R denotes the radius of the final orbit, the final particle energy is proportional to:",
+        image: "",
+        options: [
+            "a. 1/R",
+            "b. R",
+            "c. R^2",
+            "d. R^3",
+            "e. R^4"
+        ],
+        answer: 2
+    },
+    {
+        text: "29-21. In a certain mass spectrograph, an ion beam passes through a velocity filter consisting of mutually perpendicular fields E and B. The beam then enters a region of another magnetic field B' at right angle to the beam. The radius of curvature of the resulting ion beam is proportional to:",
+        image: "",
+        options: [
+            "a. EB'/B",
+            "b. EB/B",
+            "c. BB'/E",
+            "d. B/EB'",
+            "e. E/BB'"
+        ],
+        answer: 4
+    },
+    {
+        text: "29-22. The units of magnetic dipole moment are:",
+        image: "",
+        options: [
+            "a. ampere",
+            "b. ampere∙meter",
+            "c. ampere∙meter^2",
+            "d. ampere/meter",
+            "e. ampere/meter^2"
+        ],
+        answer: 2
+    },
+    {
+        text: "29-23. In the formula F = qv × B:",
+        image: "",
+        options: [
+            "a. F must be perpendicular to v but not necessarily to B",
+            "b. F must be perpendicular to B but not necessarily to v",
+            "c. v must be perpendicular to B but not necessarily to F",
+            "d. all three vectors must be mutually perpendicular",
+            "e. none of the above"
+        ],
+        answer: 4
+    },
+    {
+        text: "29-24. Two parallel copper rails separated by L are inclined to the horizontal as shown. There is a uniform vertical field B. A copper cylinder of mass M lies perpendicular to the rails. Normally it would roll down, but a current I flows through it from rail to rail and keeps it in equilibrium. Derive an expression for I:",
+        image: "29.24.png",
+        options: [
+            "a. (Mg sin θ)/LB",
+            "b. (Mg sin^2 θ)/LB",
+            "c. (Mg cos θ)/LB",
+            "d. (Mg sin θ cos θ)LB",
+            "e. (Mg tan θ)/LB"
+        ],
+        answer: 4
+    },
+    // ======= Chapter 30 =======
+    {
+        text: "30-1. Lines of the magnetic field produced by a long straight wire carrying a current:",
+        image: "",
+        options: [
+            "a. are in the direction of the current",
+            "b. are opposite to the direction of the current",
+            "c. leave the wire radially",
+            "d. are circles concentric with the wire",
+            "e. are lines similar to those produced by a bar magnet"
+        ],
+        answer: 3
+    },
+    {
+        text: "30-2. Which graph below correctly gives the magnitude of the B field due to an infinitely long straight current carrying wire as a function or the distance r from the wire?",
+        image: "",
+        options: [
+            "a. Graph a",
+            "b. Graph b",
+            "c. Graph c",
+            "d. Graph d",
+            "e. Graph e"
+        ],
+        answer: 3
+    },
+    {
+        text: "30-3. A straight wire passes directly overhead. It carries a current north. The B field due to this current, at our point of observation, is:",
+        image: "",
+        options: [
+            "a. east",
+            "b. up",
+            "c. north",
+            "d. down",
+            "e. west"
+        ],
+        answer: 4
+    },
+    {
+        text: "30-4. Two long parallel straight wires carry equal currents in opposite directions. At a point midway between the wires, the magnetic field they produce is:",
+        image: "",
+        options: [
+            "a. zero",
+            "b. non-zero and along a line connecting the wires",
+            "c. non-zero and parallel to the wires",
+            "d. non-zero and perpendicular to the plane of the two wires",
+            "e. none of the above"
+        ],
+        answer: 0
+    },
+    {
+        text: "30-5. Four long straight wires carry equal currents into the page as shown. The magnetic force exerted on wire F is:",
+        image: "30.5.png",
+        options: [
+            "a. north",
+            "b. east",
+            "c. south",
+            "d. west",
+            "e. zero"
+        ],
+        answer: 1
+    },
+    {
+        text: "30-6. Two parallel wires carrying equal currents attract each other with a force. If both currents are doubled, the force of attraction will be:",
+        image: "",
+        options: [
+            "a. F",
+            "b. 2F",
+            "c. F/2",
+            "d. F/4",
+            "e. 4F"
+        ],
+        answer: 4
+    },
+    {
+        text: "30-7. The magnetic field B inside a long solenoid is independent of:",
+        image: "",
+        options: [
+            "a. the current",
+            "b. the core material",
+            "c. the spacing of the windings",
+            "d. the cross-sectional area",
+            "e. the direction of the current"
+        ],
+        answer: 3
+    },
+    {
+        text: "30-8. A hollow cylindrical conductor (inner radius = a, outer radius = b) carries a current I uniformly spread over its cross-section. Which graph below correctly gives B as a function of the distance r from the center of the cylinder.",
+        image: "",
+        options: [
+            "a. Graph a",
+            "b. Graph b",
+            "c. Graph c",
+            "d. Graph d",
+            "e. Graph e"
+        ],
+        answer: 3
+    },
+    {
+        text: "30-9. Two parallel long wires carry the same amount of current and repel each other with a force F per unit length. If these currents are doubled and the wire separation tripled, the force per unit length becomes:",
+        image: "",
+        options: [
+            "a. 2F/9",
+            "b. 4F/9",
+            "c. 2F/3",
+            "d. 4F/3",
+            "e. 6F"
+        ],
+        answer: 3
+    },
+    {
+        text: "30-10. The magnetic field due to a long straight current carrying wire depends on the distance R from the wire axis according to:",
+        image: "",
+        options: [
+            "a. R",
+            "b. 1/R",
+            "c. 1/R^2",
+            "d. 1/R^3",
+            "e. 1/R^(3/2)"
+        ],
+        answer: 1
+    },
+    {
+        text: "30-11. A wire carrying a large current I from east to west is placed over an ordinary magnetic compass as shown. The N of the compass needle will point:",
+        image: "30.11.png",
+        options: [
+            "a. north",
+            "b. south",
+            "c. east",
+            "d. west",
+            "e. the compass will act as an electric motor, hence the needle will keep rotating"
+        ],
+        answer: 1
+    },
+    {
+        text: "30-12. A constant current is sent through a helical coil. The coil:",
+        image: "",
+        options: [
+            "a. tends to get shorter",
+            "b. tends to get longer",
+            "c. tends to rotate about its axis",
+            "d. produces zero magnetic field at its center",
+            "e. none of the above"
+        ],
+        answer: 0
+    },
+    {
+        text: "30-13. Two long solenoids (radii 20 m and 30 mm respectively) carry the same amount of current. The smaller solenoid is mounted inside the larger, along a common axis. It is observed that there is zero magnetic field within the inner solenoid. Therefore the inner solenoid must have X times as many turns per length as the outer solenoid where X is:",
+        image: "",
+        options: [
+            "a. 4/9",
+            "b. 2/3",
+            "c. 1",
+            "d. 3/2",
+            "e. 9/4"
+        ],
+        answer: 2
+    },
+    {
+        text: "30-14. Lines of B inside the solenoid shown below are:",
+        image: "30.14.png",
+        options: [
+            "a. clockwise circles as one looks down the axis from the top of the page",
+            "b. counterclockwise circles as one looks down the axis from the top of the page",
+            "c. toward the top of the page",
+            "d. toward the bottom of the page",
+            "e. no direction since B = 0"
+        ],
+        answer: 2
+    },
+    {
+        text: "30-15. In the figure, the current element id I, the point P and the three vectors (1, 2, 3) are all in the plane of the page. The direction of dB, due to this current element, at the point P is:",
+        image: "30.15.png",
+        options: [
+            "a. in the direction marked “1”",
+            "b. in the direction marked “2”",
+            "c. in the direction marked “3”",
+            "d. out of the page",
+            "e. into the page"
+        ],
+        answer: 3
+    },
+    {
+        text: "30-16. In Ampere’s Law, ∫B∙dℓ = μ0i, the symbol dℓ is:",
+        image: "",
+        options: [
+            "a. an infinitesimal piece of the wire which carries i",
+            "b. in the direction B",
+            "c. perpendicular to B",
+            "d. a vector whose magnitude is the length of the wire which carries i",
+            "e. none of the above"
+        ],
+        answer: 4
+    },
+    {
+        text: "30-17. The magnetic field (in T) a distance 2 cm from a long straight wire carrying a current of 2 A is:",
+        image: "",
+        options: [
+            "a. 2 × 10^-7",
+            "b. 1 × 10^-5",
+            "c. 2 × 10^-5",
+            "d. 1 × 10^-3",
+            "e. 10"
+        ],
+        answer: 2
+    },
+    {
+        text: "30-18. The magnitude of the magnetic field at point P, at the center of the semicircle shown below is given by:",
+        image: "30.18.png",
+        options: [
+            "a. μ0i/R^2",
+            "b. (μ0i/2)R",
+            "c. (μ0i/4)R",
+            "d. μ0i/2R",
+            "e. μ0i/4R"
+        ],
+        answer: 4
+    },
+    {
+        text: "30-19. Two parallel wires, 4 cm apart, carry currents of 2 A and 4 A respectively, in the same direction. The force per unit length in N/m of one wire on the other is:",
+        image: "",
+        options: [
+            "a. 1 × 10^-3, repulsive",
+            "b. 1 × 10^-3, attractive",
+            "c. 4 × 10^-5, repulsive",
+            "d. 4 × 10^-5, attractive",
+            "e. none of these"
+        ],
+        answer: 2 // 註：根據您的檔案解答本題答案為c
+    },
+    {
+        text: "30-20. Two parallel wires, 4 cm apart, carry currents of 2 A and 4 A respectively, in opposite directions. The force per unit length in N/m of one wire on the other is:",
+        image: "",
+        options: [
+            "a. 1 × 10^-3, repulsive",
+            "b. 1 × 10^-3, attractive",
+            "c. 4 × 10^-5, repulsive",
+            "d. 4 × 10^-5, attractive",
+            "e. none of these"
+        ],
+        answer: 2
+    },
+    {
+        text: "30-21. A long straight wire carrying a 3.0 current enters a room through a window 1.5 m high and 1.0 m wide. The path integral ∫Β∙dℓ around the window frame has the value (in T∙m):",
+        image: "",
+        options: [
+            "a. 0.20",
+            "b. 2.5 × 10^-7",
+            "c. 3.0 × 10^-7",
+            "d. 3.8 × 10^-6",
+            "e. none of these"
+        ],
+        answer: 3
+    },
+    {
+        text: "30-22. Two long straight wires enter a room through a window. One carries a current of 3.0 A into the room while the other carries a current of 5.0 A out. The magnitude in T∙m of the path integral ∫Β∙dℓ around the window frame is:",
+        image: "",
+        options: [
+            "a. 2.5 × 10^-6",
+            "b. 3.8 × 10^-6",
+            "c. 6.3 × 10^-6",
+            "d. 1.0 × 10^-5",
+            "e. none of these"
+        ],
+        answer: 0
+    },
+    {
+        text: "30-23. Two long straight wires are parallel and carry current in the same direction. The currents are 8.0 A and 12 A and the wires are separated by 0.40 cm. The magnetic field in tesla at a point midway between the wires is:",
+        image: "",
+        options: [
+            "a. 0",
+            "b. 4.0 × 10^-4",
+            "c. 8.0 × 10^-4",
+            "d. 12 × 10^-4",
+            "e. 20 × 10^-4"
+        ],
+        answer: 1
+    },
+    {
+        text: "30-24. Two long straight wires are parallel and carry current in opposite directions. The currents are 8.0 A and 12 A and the wires are separated by 0.40 cm. The magnetic field in tesla at a point midway between the wires is:",
+        image: "",
+        options: [
+            "a. 0",
+            "b. 4.0 × 10^-4",
+            "c. 8.0 × 10^-4",
+            "d. 12 × 10^-4",
+            "e. 20 × 10^-4"
+        ],
+        answer: 4
+    },
+    {
+        text: "30-25. Two long straight wires pierce the plane of the paper at vertices of an equilateral triangle as shown below. They each carry 2 A, out of the paper. The magnetic field at the third vertex (P) has magnitude (in T):",
+        image: "30.25.png",
+        options: [
+            "a. 1.0 × 10^-5",
+            "b. 1.7 × 10^-5",
+            "c. 2.0 × 10^-5",
+            "d. 5.0 × 10^-6",
+            "e. 8.7 × 10^-6"
+        ],
+        answer: 1
+    },
+
+    // ======= Chapter 31 =======
+    {
+        text: "31-1. The diagram shows in cross-section a circular loop of wire which rotates at a steady rate about a diameter 0 which is perpendicular to a uniform B field. The maximum induced emf occurs when the point X on the loop passes:",
+        image: "31.1.png",
+        options: [
+            "a. a",
+            "b. b",
+            "c. c",
+            "d. d",
+            "e. e"
+        ],
+        answer: 2
+    },
+    {
+        text: "31-2. A rectangular loop of wire has area a. It is placed perpendicular to a uniform B field and then spun around one of its sides at frequency f. The maximum induced emf is:",
+        image: "",
+        options: [
+            "a. BAf",
+            "b. πBAf",
+            "c. 2BAf",
+            "d. 2πBAf",
+            "e. 4πBAf"
+        ],
+        answer: 3
+    },
+    {
+        text: "31-3. In the experiment shown:",
+        image: "31.3.png",
+        options: [
+            "a. there is a steady reading in G as long as S is closed",
+            "b. a motional emf is generated when S is closed",
+            "c. the current in the battery goes through G",
+            "d. there is a current in G just after S is opened or closed",
+            "e. since the two loops are not connected, the current in G is always zero"
+        ],
+        answer: 3
+    },
+    {
+        text: "31-4. The emf developed in a fixed coil X due to the current in a neighboring coil Y is proportional to the:",
+        image: "",
+        options: [
+            "a. magnetic field in X",
+            "b. rate of change of magnetic field in X",
+            "c. resistance of X",
+            "d. thickness of the wire in X",
+            "e. current in Y"
+        ],
+        answer: 1
+    },
+    {
+        text: "31-5. A square loop of wire moves with a constant speed v from a field free region, through a region of uniform B field as shown. Which of the five graphs correctly shows the induced current I in the loop as a function of time t?",
+        image: "31.5.png",
+        options: [
+            "a. Graph a",
+            "b. Graph b",
+            "c. Graph c",
+            "d. Graph d",
+            "e. Graph e"
+        ],
+        answer: 3
+    },
+    {
+        text: "31-6. A vertical bar magnet is dripped through the center of a horizontal loop of wire as shown. At the instant when the midpoint M of the magnet is in the plane of the loop, the induced current at point P is:",
+        image: "31.6.png",
+        options: [
+            "a. maximum and to the right",
+            "b. maximum and to the left",
+            "c. not maximum but to the right",
+            "d. not maximum but to the left",
+            "e. essentially zero"
+        ],
+        answer: 4
+    },
+    {
+        text: "31-7. Faradays law states that an induced emf is proportional to:",
+        image: "",
+        options: [
+            "a. the rate of change of the magnetic field",
+            "b. the rate of change of the electric field",
+            "c. the rate of change of the magnetic flux",
+            "d. the rate of change of the electric flux",
+            "e. zero"
+        ],
+        answer: 2
+    },
+    {
+        text: "31-8. The initial starting current through an ordinary tungsten filament lamp is larger than the normal current because:",
+        image: "",
+        options: [
+            "a. there is no induced emf when the lamp is switched on",
+            "b. the filament resistance increase with temperature",
+            "c. the filament gets longer (thermal expansion) when heated",
+            "d. the gas inside the bulb is not ideal",
+            "e. it takes time for the convection currents within the bulb to get started"
+        ],
+        answer: 1
+    },
+    {
+        text: "31-9. The circuit shown below is in a uniform magnetic field that is into the paper and is decreasing in magnitude at the rate 150 T/s. The current in the circuit (in amperes) is:",
+        image: "31.9.png",
+        options: [
+            "a. 0.18",
+            "b. 0.22",
+            "c. 0.40",
+            "d. 0.62",
+            "e. none of these"
+        ],
+        answer: 0
+    },
+    {
+        text: "31-10. A square loop of wire lies in the plane of the page. A decreasing magnetic field is directed into the page. The induced current in the loop is:",
+        image: "",
+        options: [
+            "a. counterclockwise",
+            "b. clockwise",
+            "c. zero",
+            "d. depend upon whether or not B is decreasing at a constant rate",
+            "e. clockwise in half of the loop and counterclockwise in the other half"
+        ],
+        answer: 1
+    },
+    {
+        text: "31-11. The figure shows a conducting bar moving to the right on two conducting rails. To make an induced current i flow counter clockwise as indicated, a constant magnetic field in region A should be in what direction?",
+        image: "31.11.png",
+        options: [
+            "a. right",
+            "b. left",
+            "c. into the page",
+            "d. out of the page",
+            "e. impossible, cannot be done with a constant magnetic field"
+        ],
+        answer: 2
+    },
+    {
+        text: "31-12. A copper penny slides on a horizontal frictionless table. There is a square region of uniform magnetic field perpendicular to the table as shown. Which graph correctly shows the speed v of the penny as a function of time t?",
+        image: "31.12.png",
+        options: [
+            "a. Graph a",
+            "b. Graph b",
+            "c. Graph c",
+            "d. Graph d",
+            "e. Graph e"
+        ],
+        answer: 3
+    },
+    {
+        text: "31-13. A rectangular loop of wire is placed midway between two long straight parallel conductors as shown. The conductors carry currents i1 and i2 as indicated. If i1 is increasing and i2 is constant, then the induced current in the loop is:",
+        image: "31.13.png",
+        options: [
+            "a. zero",
+            "b. clockwise",
+            "c. counterclockwise",
+            "d. depends on i1 - i2",
+            "e. depends on i1 + i2"
+        ],
+        answer: 2
+    },
+    {
+        text: "31-14. Coils P and Q each have a large number of turns of insulated wire. When switch S is closed, the pointer of galvanometer G is deflected toward the left. With S now closed, to make the pointer of G deflect toward the right one could:",
+        image: "31.14.png",
+        options: [
+            "a. move coil P toward coil Q",
+            "b. move coil Q toward coil P",
+            "c. move the slide of the rheostat R quickly to the right",
+            "d. open S",
+            "e. none of the above"
+        ],
+        answer: 3
+    },
+    {
+        text: "31-15. A magnet moves inside a coil. Which of the factors (I. strength of the magnet, II. number of turns in the coil, III. speed at which the magnet moves) can affect the amount of induced emf in the coil:",
+        image: "",
+        options: [
+            "a. I only",
+            "b. II only",
+            "c. III only",
+            "d. I and II only",
+            "e. I, II, III"
+        ],
+        answer: 4
+    },
+    {
+        text: "31-16. A long straight wire is in the plane of a rectangular conducting loop. The straight wire carries a current i in the direction shown. While the current i is being decreased, the current in the rectangle is:",
+        image: "31.16.png",
+        options: [
+            "a. zero",
+            "b. clockwise",
+            "c. counterclockwise",
+            "d. clockwise in the left side and counterclockwise in the right side",
+            "e. counterclockwise in the left side and clockwise in the right side"
+        ],
+        answer: 1
+    },
+    {
+        text: "31-17. The emf that appears in Faradays law is:",
+        image: "",
+        options: [
+            "a. around a conducting circuit",
+            "b. around the boundary of the surface used to compute the magnetic flux",
+            "c. throughout the surface used to compute the magnetic flux",
+            "d. perpendicular to the surface used to compute the magnetic flux",
+            "e. none of the above"
+        ],
+        answer: 1
+    },
+    {
+        text: "31-18. A rod lies across frictionless rails in a uniform magnetic field B, as shown. The rod moves to the right with speed v. In order for the emf around the circuit to be zero, the magnitude of the magnetic fields should:",
+        image: "31.18.png",
+        options: [
+            "a. not change",
+            "b. increase linearly with time",
+            "c. decrease linearly with time",
+            "d. increase quadraticaly with time",
+            "e. decrease quadraticaly with time"
+        ],
+        answer: 2
+    },
+    {
+        text: "31-19. A rod with resistance R lies across frictionless conducting rails in a uniform magnetic field B, as shown. Assume the rails have negligible resistance. The force that must be applied by a person to pull the rod to the right at constant speed v is:",
+        image: "31.19.png",
+        options: [
+            "a. 0",
+            "b. BLv",
+            "c. BLv/R",
+            "d. B^2L^2v/R",
+            "e. B^2Lxv/R"
+        ],
+        answer: 3
+    },
+    {
+        text: "31-20. A long straight wire is in the plane of a rectangular conducting loop. The straight wire carries a constant current i, as shown. While the wire is being moved toward the rectangle the current in the rectangle is:",
+        image: "31.20.png",
+        options: [
+            "a. zero",
+            "b. clockwise",
+            "c. counterclockwise",
+            "d. clockwise in the left side and counterclockwise in the right side",
+            "e. counterclockwise in the left side and clockwise in the right side"
+        ],
+        answer: 2
+    },
+    {
+        text: "31-21. A car travels northward at 75 km/h along a straight road in a region where the earths magnetic field has a vertical component of 0.50 × 10^-4 T. The emf induced between the left and right side, separated by 1.7 m, is:",
+        image: "",
+        options: [
+            "a. 0",
+            "b. 1.8 mV",
+            "c. 3.6 mV",
+            "d. 6.4 mV",
+            "e. 13 mV"
+        ],
+        answer: 1
+    },
+    {
+        text: "31-22. A cylindrical region of radius R = 3.0 cm contains a uniform magnetic field parallel to its axis. The field is 0 outside the cylinder. If the field is changing at the rate 0.60 T/s, the electric field induced at a point 2R from the cylinder axis is:",
+        image: "",
+        options: [
+            "a. 0",
+            "b. 0.0045 V/m",
+            "c. 0.0090 V/m",
+            "d. 0.018 V/m",
+            "e. none of these"
+        ],
+        answer: 1
+    },
+    {
+        text: "31-23. A cylindrical region of radius R = 3.0 cm contains a uniform magnetic field parallel to its axis. The field is 0 outside the cylinder. If the field is changing at the rate 0.60 T/s, the electric field induced at a point R/2 from the cylinder axis is:",
+        image: "",
+        options: [
+            "a. 0",
+            "b. 0.0045 V/m",
+            "c. 0.0090 V/m",
+            "d. 0.018 V/m",
+            "e. none of these"
+        ],
+        answer: 1
+    },
+    {
+        text: "31-24. An astronaut lands on a distant planet where the magnetic field strength is 2.5 × 10^-2 T. She gets her exercise by skipping with a wire rope. The loop enclosed by the rope and her connecting body has an area of 1.5 m^2. If her body has an electrical resistance of 10^5 Ω between her hands (measured by digital electronics?) and if an instantaneous electrical power dissipation of 7.5 W would be fatal to her, what skipping frequency limit should she observe? Answer in Hz.",
+        image: "",
+        options: [
+            "a. 180",
+            "b. 690",
+            "c. 1160",
+            "d. 4820",
+            "e. 7280"
+        ],
+        answer: 2
+    },
+    // ======= Chapter 32 =======
+    {
+        text: "32-1. A long narrow solenoid has length ℓ and a total of N turns each of which has cross-sectional area A. Its inductance is:",
+        image: "",
+        options: [
+            "a. μ0N^2Aℓ",
+            "b. μ0N^2A/ℓ",
+            "c. μ0NA/ℓ",
+            "d. μ0N^2ℓ/A",
+            "e. none of these"
+        ],
+        answer: 0
+    },
+    {
+        text: "32-2. In the diagram, assume that all the lines of B generated by coil #1 pass through coil #2. Coil #1 has 100 turns and coil #2 has 400 turns. Then:",
+        image: "32.2.png",
+        options: [
+            "a. the power supplied to coil #1 is equal to the power delivered by coil #2",
+            "b. the voltage in coil #1 will be 1/4 that in coil #2",
+            "c. the current in coil #1 will be 1/4 that in coil #2",
+            "d. the voltage will be the same in the two coils",
+            "e. none of the above"
+        ],
+        answer: 4
+    },
+    {
+        text: "32-3. Immediately after switch S is closed, the current through the battery shown is:",
+        image: "32.3.png",
+        options: [
+            "a. 0",
+            "b. V0/R1",
+            "c. V0/R2",
+            "d. V0/ (R1 + R2)",
+            "e. V0(R1 + R2)/(R1R2)"
+        ],
+        answer: 3
+    },
+    {
+        text: "32-4. When the switch S in the circuit shown is closed, the time constant for the growth of current in R2 is:",
+        image: "32.4.png",
+        options: [
+            "a. L/R1",
+            "b. L/R2",
+            "c. L/ (R1 + R2)",
+            "d. L(R1 + R2)/(R1R2)",
+            "e. (L/R1 + L/R2)/2"
+        ],
+        answer: 1
+    },
+    {
+        text: "32-5. A flat coil of wire, having 5 turns, has an inductance L. The inductance of a similar coil having 20 turns is:",
+        image: "",
+        options: [
+            "a. 4L",
+            "b. L/4",
+            "c. 16L",
+            "d. L/16",
+            "e. L"
+        ],
+        answer: 2
+    },
+    {
+        text: "32-6. The stored energy in an inductor:",
+        image: "",
+        options: [
+            "a. depends, in sign, upon the direction of the current",
+            "b. depends on the rate of change of current",
+            "c. is proportional to the square of the inductance",
+            "d. has units J/H",
+            "e. none of the above"
+        ],
+        answer: 4
+    },
+    {
+        text: "32-7. The quantity (B^2/2μ0) has units of:",
+        image: "",
+        options: [
+            "a. J",
+            "b. J/H",
+            "c. J/m",
+            "d. J/m^3",
+            "e. H/m^3"
+        ],
+        answer: 3
+    },
+    {
+        text: "32-8. A current of 10 A in an inductor results in a stored energy of 40 J. When the current is changed to 5 A in the opposite direction, the stored energy changes by:",
+        image: "",
+        options: [
+            "a. 20 J",
+            "b. 30 J",
+            "c. 40 J",
+            "d. 50 J",
+            "e. 10 J"
+        ],
+        answer: 1
+    },
+    {
+        text: "32-9. When the switch S in the circuit shown is opened, the time constant for the delay of current in R2 is:",
+        image: "32.9.png",
+        options: [
+            "a. L/R1",
+            "b. L/R2",
+            "c. L/ (R1 + R2)",
+            "d. L(R1 + R2)/(R1R2)",
+            "e. (L/R1 + L/R2)/2"
+        ],
+        answer: 2
+    },
+    {
+        text: "32-10. When a permanent magnet is strongly heated:",
+        image: "",
+        options: [
+            "a. nothing happens",
+            "b. it becomes an induced magnet",
+            "c. it loses its magnetism",
+            "d. its polarity reverses",
+            "e. none of the above"
+        ],
+        answer: 2
+    },
+    {
+        text: "32-11. An unmagnetized steel bar is placed inside a solenoid. As the current in the solenoid is slowly increased from zero to some large value, the magnetization of the bar:",
+        image: "",
+        options: [
+            "a. increases proportionally with the current",
+            "b. remains zero for awhile and then increases linearly with any further increase in current",
+            "c. increases with increasing current at first but later is much less affected by it",
+            "d. is unaffected by the current",
+            "e. increases quadratically with the current"
+        ],
+        answer: 2
+    },
+    {
+        text: "32-12. The domain theory of magnetism can explain each of the following EXCEPT:",
+        image: "",
+        options: [
+            "a. an N-pole attracts a S-pole",
+            "b. stroking an iron bar with a magnet will magnetize the bar",
+            "c. when a bar magnet is broken in two, each piece is a bar magnet",
+            "d. heating tends to destroy magnetization",
+            "e. hammering tends to destroy magnetization"
+        ],
+        answer: 0
+    },
+    {
+        text: "32-13. Because ferromagnets exhibit hysteresis, the magnetization:",
+        image: "",
+        options: [
+            "a. can never be in the same direction as an applied field",
+            "b. may not vanish when an applied field is reduced to zero",
+            "c. can never vanish",
+            "d. is proportional to any applied magnetic field",
+            "e. is always opposite to the direction of any applied magnetic field"
+        ],
+        answer: 1
+    },
+    {
+        text: "32-14. Which of the following would have the greatest effect in decreasing the resonant frequency of an LC circuit? Using instead:",
+        image: "",
+        options: [
+            "a. L/2 and C/2",
+            "b. L/2 and 2C",
+            "c. 2L and C/2",
+            "d. 2L and 2C",
+            "e. none of these"
+        ],
+        answer: 3
+    },
+    {
+        text: "32-15. An LC circuit consists of a 1 μF capacitor and a 4 mH inductor. Its resonant frequency is approximately:",
+        image: "",
+        options: [
+            "a. 0.025 Hz",
+            "b. 25 Hz",
+            "c. 60 Hz",
+            "d. 2500 Hz",
+            "e. 15,800 Hz"
+        ],
+        answer: 3
+    },
+    {
+        text: "32-16. Consider the mechanical system consisting of two springs and a block as shown. Which one of the five electrical circuits (A, B, C, D, E) is the analog of this system?",
+        image: "32.16.png",
+        options: [
+            "a. Circuit a",
+            "b. Circuit b",
+            "c. Circuit c",
+            "d. Circuit d",
+            "e. Circuit e"
+        ],
+        answer: 0
+    },
+    {
+        text: "32-17. In the circuit shown, switch S is first pushed up to charge the capacitor. When S is then pushed down, the current in the circuit will oscillate at a frequency of:",
+        image: "32.17.png",
+        options: [
+            "a. 318 Hz",
+            "b. 0.01 Hz",
+            "c. 12.6 kHz",
+            "d. 2000 Hz",
+            "e. depends on Vo"
+        ],
+        answer: 0
+    },
+    {
+        text: "32-18. In an oscillating LC circuit, the total stored energy is “U”. The maximum energy stored in the capacitor during one cycle is:",
+        image: "",
+        options: [
+            "a. U/2",
+            "b. U/√2",
+            "c. U",
+            "d. U/(2π)",
+            "e. U/π"
+        ],
+        answer: 2
+    },
+    {
+        text: "32-19. In an oscillating LC circuit, the total stored energy is “U”. The maximum energy stored in the inductor during one cycle is:",
+        image: "",
+        options: [
+            "a. U/2",
+            "b. U/√2",
+            "c. U",
+            "d. U/(2π)",
+            "e. U/π"
+        ],
+        answer: 2
+    },
+    {
+        text: "32-20. In an oscillating LC circuit, the total stored energy is “U”. When q = q max/2, UL is:",
+        image: "",
+        options: [
+            "a. U/2",
+            "b. U/4",
+            "c. (√3/2)U",
+            "d. U/√2",
+            "e. 3U/4"
+        ],
+        answer: 4
+    },
+    {
+        text: "32-21. In an oscillating LC circuit, the total stored energy is “U”. When i = i max/2, UC is:",
+        image: "32.21.png",
+        options: [
+            "a. U/2",
+            "b. U/4",
+            "c. (√3/2)U",
+            "d. U/√2",
+            "e. 3U/4"
+        ],
+        answer: 4
+    },
+    {
+        text: "32-22. In a critically damped RLC circuit:",
+        image: "",
+        options: [
+            "a. R = 2√(L/C)",
+            "b. R = 2 W0L",
+            "c. R = 2√(C/L)",
+            "d. R = 2 √LC",
+            "e. more than one of the above are true"
+        ],
+        answer: 4
+    },
+
+    // ======= Chapter 33 =======
+    {
+        text: "33-1. If the r.m.s. value of the voltage from a standard electrical outlet in Britain is 240 volts, then the amplitude is about:",
+        image: "",
+        options: [
+            "a. 240 volts",
+            "b. 170 volts",
+            "c. 340 volts",
+            "d. 480 volts",
+            "e. 680 volts"
+        ],
+        answer: 2
+    },
+    {
+        text: "33-2. The manufacturers recommended maximum input level to a preamp input is 50 mV (r.m.s.) at 1 kHz. The corresponding peak-to-peak voltage which you would measure with an oscilloscope is about:",
+        image: "",
+        options: [
+            "a. 100 mV",
+            "b. 0.28 V",
+            "c. 140 mV",
+            "d. 280 kV",
+            "e. none of these"
+        ],
+        answer: 2
+    },
+    {
+        text: "33-3. An RLC series circuit has R = 4 Ω, XC = 3 Ω, XL = 6 Ω. The impedance of this circuit is:",
+        image: "",
+        options: [
+            "a. 5 Ω",
+            "b. 7 Ω",
+            "c. 9.8 Ω",
+            "d. 13 Ω",
+            "e. 7.8 Ω"
+        ],
+        answer: 0
+    },
+    {
+        text: "33-4. The impedance of an RLC series circuit will definitely increase if you:",
+        image: "",
+        options: [
+            "a. decrease C",
+            "b. increase L",
+            "c. decrease L",
+            "d. increase R",
+            "e. decrease R"
+        ],
+        answer: 3
+    },
+    {
+        text: "33-5. The impedance of the circuit shown is:",
+        image: "33.5.png",
+        options: [
+            "a. 41.1 Ω",
+            "b. 100 Ω",
+            "c. 173 Ω",
+            "d. 187 Ω",
+            "e. 241 Ω"
+        ],
+        answer: 2
+    },
+    {
+        text: "33-6. In a pure inductive circuit, the current lags the voltage by:",
+        image: "",
+        options: [
+            "a. 1/4 cycle",
+            "b. 1/2 cycle",
+            "c. 3/4 cycle",
+            "d. 1 cycle",
+            "e. depends on the frequency"
+        ],
+        answer: 0
+    },
+    {
+        text: "33-7. An RLC series circuit has L = 100 nH and C = 1 μF. It is connected to a 1000 Hz source and the phase angle is observed to be 75°. The value of R is:",
+        image: "",
+        options: [
+            "a. 12.6 Ω",
+            "b. 126 Ω",
+            "c. 175 Ω",
+            "d. 1750 Ω",
+            "e. 1810 Ω"
+        ],
+        answer: 1
+    },
+    {
+        text: "33-8. In an RLC series circuit, which is connected to a source V0 cos (ωt) the current lags the voltage by 45º if:",
+        image: "",
+        options: [
+            "a. R = 1/ωC – ωL",
+            "b. R = 1/ωL – ωC",
+            "c. R = ωL – 1/ωC",
+            "d. R = ωC – 1/ωL",
+            "e. ωL = 1/ωC"
+        ],
+        answer: 2
+    },
+    {
+        text: "33-9. An oscillator produces 10 volts (rms) at 400 rad/s. It is connected to a series RL circuit (R = 17.3, L = 0.025 H). The current (rms) is:",
+        image: "",
+        options: [
+            "a. 0.50 A, i leads ε by 30°",
+            "b. 0.71 A, i lags ε by 30°",
+            "c. 1.40 A, i lags ε by 60°",
+            "d. 0.50 A, i lags ε by 30°",
+            "e. 0.58 A, i leads ε by 90°"
+        ],
+        answer: 3
+    },
+    {
+        text: "33-10. An RLC series circuit is connected to an oscillator with εm = 100 V. If VRm = VLm = VCm then VRm must be:",
+        image: "",
+        options: [
+            "a. 33 V",
+            "b. 41 V",
+            "c. 67 V",
+            "d. 71 V",
+            "e. 100 V"
+        ],
+        answer: 4
+    },
+    {
+        text: "33-11. An RL series circuit is connected to an oscillator. If εm = 20 V and VRm = 16 V, then VLm equals:",
+        image: "",
+        options: [
+            "a. 2 V",
+            "b. 4 V",
+            "c. 12 V",
+            "d. 25.6 V",
+            "e. 36 V"
+        ],
+        answer: 2
+    },
+    {
+        text: "33-12. In an RLC series circuit, the source voltage is leading the current at a given frequency f. If f is lowered slightly, then the circuit impedance will:",
+        image: "",
+        options: [
+            "a. increase",
+            "b. decrease",
+            "c. remain the same",
+            "d. need to know the amplitude of the source voltage",
+            "e. need to know whether the phase angle is larger or smaller than 45"
+        ],
+        answer: 1
+    },
+    {
+        text: "33-13. An electric motor, under load, has an effective resistance of 30 Ω and an inductive reactance of 40 Ω. When powered by a source with a maximum voltage of 420 V, the maximum current is:",
+        image: "",
+        options: [
+            "a. 6.0 A",
+            "b. 8.4 A",
+            "c. 10.5 A",
+            "d. 12.0 A",
+            "e. 14.0 A"
+        ],
+        answer: 1
+    },
+    {
+        text: "33-14. When the frequency of the oscillator in a series RLC circuit is doubled:",
+        image: "",
+        options: [
+            "a. the capacitive reactance is doubled",
+            "b. the capacitive reactance is halved",
+            "c. the impedance is doubled",
+            "d. the current amplitude is doubled",
+            "e. the current amplitude is halved"
+        ],
+        answer: 1
+    },
+    {
+        text: "33-15. When the amplitude of the oscillator in a series RLC circuit is doubled:",
+        image: "",
+        options: [
+            "a. the impedance is doubled",
+            "b. the voltage across the capacitor is halved",
+            "c. the capacitive reactance is halved",
+            "d. the power factor is doubled",
+            "e. the current amplitude is doubled"
+        ],
+        answer: 4
+    },
+    {
+        text: "33-16. The rms value of an ac current is:",
+        image: "",
+        options: [
+            "a. its peak value",
+            "b. its average value",
+            "c. that steady current which produces the same rate of heating in a resistor",
+            "d. that steady current which will charge a battery at the same rate",
+            "e. zero"
+        ],
+        answer: 2
+    },
+    {
+        text: "33-17. An oscillator producing 10 volts (rms) at 200 rad/s is connected in series with a 50 Ω resistor, a 400 mH inductor, and a 200 μF capacitor. The rms current in amperes is:",
+        image: "",
+        options: [
+            "a. 0.125",
+            "b. 0.135",
+            "c. 0.18",
+            "d. 0.20",
+            "e. 0.40"
+        ],
+        answer: 1
+    },
+    {
+        text: "33-18. An oscillator producing 10 volts (rms) at 200 rad/s is connected in series with a 50 Ω resistor, a 400 mH inductor, and a 200 F capacitor. The rms voltage (in volts) across the resistor is:",
+        image: "",
+        options: [
+            "a. 2.5",
+            "b. 3.4",
+            "c. 6.7",
+            "d. 10.0",
+            "e. 10.8"
+        ],
+        answer: 2
+    },
+    {
+        text: "33-19. An oscillator producing 10 volts (rms) at 200 rad/s is connected in series with a 50 Ω resistor, a 400 mH inductor, and a 200 F capacitor. The rms voltage (in volts) across the capacitor is:",
+        image: "",
+        options: [
+            "a. 2.5",
+            "b. 3.4",
+            "c. 6.7",
+            "d. 10.0",
+            "e. 10.8"
+        ],
+        answer: 1
+    },
+    {
+        text: "33-20. An oscillator producing 10 volts (rms) at 200 rad/s is connected in series with a 50 Ω resistor, a 400 mH inductor, and a 200 F capacitor. The rms voltage (in volts) across the inductor is:",
+        image: "",
+        options: [
+            "a. 2.5",
+            "b. 3.4",
+            "c. 6.7",
+            "d. 10.0",
+            "e. 10.8"
+        ],
+        answer: 4
+    },
+    {
+        text: "33-21. The ideal meters shown read rms current and voltage. The average power delivered to load is:",
+        image: "",
+        options: [
+            "a. definitely equal to VI",
+            "b. perhaps more than VI",
+            "c. possibly equal to VI even if the load contains L and C",
+            "d. definitely less than VI",
+            "e. zero as is the average of any sine wave"
+        ],
+        answer: 2
+    },
+    {
+        text: "33-22. An A.C. generator supplies 100 V to the primary coil of a transformer. The primary has 50 turns and the secondary has 500 turns. The secondary voltage is:",
+        image: "",
+        options: [
+            "a. 1000 V",
+            "b. 500 V",
+            "c. 250 V",
+            "d. 100 V",
+            "e. 10 V"
+        ],
+        answer: 0
+    },
+    {
+        text: "33-23. The primary of a 3:1 step-up transformer is connected to a source and the secondary is connected to a resistor R. The power dissipated by R in this situation is P. If R is connected directly to the source it will dissipate a power of:",
+        image: "",
+        options: [
+            "a. P/9",
+            "b. P/3",
+            "c. P",
+            "d. 3P",
+            "e. 9P"
+        ],
+        answer: 0
+    },
+    {
+        text: "33-24. The primary of an ideal transformer has 100 turns and the secondary has 600 turns. Then:",
+        image: "",
+        options: [
+            "a. the power in the primary circuit is less than that in the secondary circuit",
+            "b. the currents in the two circuits are the same",
+            "c. the voltages in the two circuits are the same",
+            "d. the primary current is six times the secondary current",
+            "e. the frequency in the secondary circuit is six times that in the primary circuit"
+        ],
+        answer: 3
+    },
+    {
+        text: "33-25. The core of a transformer is made in a laminated form to:",
+        image: "",
+        options: [
+            "a. facilitate easy assembly",
+            "b. reduce i^2R losses in the coils",
+            "c. increase the magnetic flux",
+            "d. save weight",
+            "e. prevent eddy currents"
+        ],
+        answer: 4
+    },
+    {
+        text: "33-26. The main reason that alternating current replaced direct current for general use is:",
+        image: "",
+        options: [
+            "a. ac generators do not need slip rings",
+            "b. ac voltage may be conveniently transformed",
+            "c. electric clocks do not work on dc",
+            "d. a given ac current does not heat a power line as much as the same dc current",
+            "e. ac minimizes magnetic effects"
+        ],
+        answer: 1
+    },
+    // ======= Chapter 34 =======
+    {
+        text: "34-1. Maxwells great contribution to electromagnetic theory was his hypothesis that:",
+        image: "",
+        options: [
+            "a. work is required to move a magnetic pole through a closed path surrounding a current",
+            "b. an alternating electric field acts as a current for purposes of producing a magnetic field",
+            "c. the speed of light could be determined from simple electrostatic and magnetostatic experiments (ε0 and μ0)",
+            "d. the magnetic force on a moving charge particle is perpendicular to both v and B",
+            "e. magnetism could be explained in terms of circulating currents in atoms"
+        ],
+        answer: 1
+    },
+    {
+        text: "34-2. Consider the four Maxwell equations:\nI. ∫B∙dS = q/ε0\nII. ∫B∙dS = 0\nIII. ∫E∙dℓ = –d фB/dt\nIV. ∫B∙dℓ = μ0ε0d фE/dt + μ0i\nWhich of these would have to be modified if magnetic poles were discovered:",
+        image: "",
+        options: [
+            "a. only I",
+            "b. only II",
+            "c. only II and III",
+            "d. only III and IV",
+            "e. only II, III, IV"
+        ],
+        answer: 2
+    },
+    {
+        text: "34-3. One of the Maxwell equations begins with ∫B∙dℓ = ∙∙∙. The symbol “dℓ” means:",
+        image: "",
+        options: [
+            "a. an infinitesimal displacement of a charge",
+            "b. an infinitesimal displacement of a magnetic pole",
+            "c. an infinitesimal amount of inductance",
+            "d. an infinitesimal amount of surface area",
+            "e. none of the above"
+        ],
+        answer: 4
+    },
+    {
+        text: "34-4. “Displacement current” is:",
+        image: "",
+        options: [
+            "a. dфE/dt",
+            "b. ε0dфE/dt",
+            "c. μ0dфE/dt",
+            "d. μ0ε0dфE/dt",
+            "e. –dфB/dt"
+        ],
+        answer: 1
+    },
+    {
+        text: "34-5. One of the Maxwell equations begins with ∫B∙dA ∙∙∙. The “0” symbol in the integral sign means:",
+        image: "",
+        options: [
+            "a. the same as the subscript in μ0",
+            "b. integrate clockwise around the path",
+            "c. integrate counterclockwise around the path",
+            "d. integrate around a closed path",
+            "e. integrate over a closed surface"
+        ],
+        answer: 4
+    },
+    {
+        text: "34-6. The dimensions of the product ε0μ0 are related to those of velocity as:",
+        image: "",
+        options: [
+            "a. (velocity)^2",
+            "b. velocity",
+            "c. 1/velocity",
+            "d. 1/(velocity)^2",
+            "e. 1/(velocity)^(1/2)"
+        ],
+        answer: 3
+    },
+    {
+        text: "34-7. Maxwells equations predict that the speed of light in free space is:",
+        image: "",
+        options: [
+            "a. an increasing function of frequency",
+            "b. a decreasing function of frequency",
+            "c. independent of frequency",
+            "d. a function of the distance from the source",
+            "e. a function of the size of the source"
+        ],
+        answer: 2
+    },
+    {
+        text: "34-8. Visible light has a frequency of about:",
+        image: "",
+        options: [
+            "a. 5 × 10^18 Hz",
+            "b. 5 × 10^16 Hz",
+            "c. 5 × 10^14 Hz",
+            "d. 5 × 10^12 Hz",
+            "e. 5 × 10^10 Hz"
+        ],
+        answer: 2
+    },
+    {
+        text: "34-9. Which of the following types of electromagnetic radiation travels at the greatest speed in vacuum?",
+        image: "",
+        options: [
+            "a. radio waves",
+            "b. visible light",
+            "c. x-rays",
+            "d. gamma rays",
+            "e. all of these travel at the same speed"
+        ],
+        answer: 4
+    },
+    {
+        text: "34-10. The electric field for a plane electromagnetic wave traveling in the +y direction is shown. Consider a point where E is in the +z direction. The B field is:",
+        image: "34.10.png",
+        options: [
+            "a. in the +x direction and in phase with the E field",
+            "b. in the -x direction and in phase with the E field",
+            "c. in the +x direction and 1/4 wave out of phase with the E field",
+            "d. in the +z direction and in phase with the E field",
+            "e. in the +z direction and 1/4 wave out of phase with the E field"
+        ],
+        answer: 0
+    },
+    {
+        text: "34-11. The dimensions of S = (1/μ0)E × B are:",
+        image: "",
+        options: [
+            "a. J/m^2",
+            "b. J/s",
+            "c. W/s",
+            "d. W/m^2",
+            "e. J/m^3"
+        ],
+        answer: 3
+    },
+    {
+        text: "34-12. Which of the following is NOT true for electromagnetic waves? Electromagnetic waves:",
+        image: "",
+        options: [
+            "a. consist of changing electric and magnetic fields",
+            "b. travel at different speeds in vacuum depending on their frequency",
+            "c. transport energy",
+            "d. have momentum",
+            "e. can be reflected"
+        ],
+        answer: 1
+    },
+    {
+        text: "34-13. Evidence that electromagnetic waves have momentum is:",
+        image: "",
+        options: [
+            "a. the tail of a comet points away from the sun",
+            "b. electron flow through a wire generates heat",
+            "c. a charged particle in a B field moves in a circular orbit",
+            "d. heat can be generated by rubbing two sticks together",
+            "e. the Doppler effect"
+        ],
+        answer: 0
+    },
+    {
+        text: "34-14. Radio waves differ from light waves in that radio waves:",
+        image: "",
+        options: [
+            "a. travel slower",
+            "b. have a higher frequency",
+            "c. travel faster",
+            "d. have a lower frequency",
+            "e. require a material medium"
+        ],
+        answer: 3
+    },
+    {
+        text: "34-15. Radio waves of wavelength 3 cm have a frequency of:",
+        image: "",
+        options: [
+            "a. 1 MHz",
+            "b. 9 MHz",
+            "c. 100 MHz",
+            "d. 10,000 MHz",
+            "e. 900 MHz"
+        ],
+        answer: 3
+    },
+    {
+        text: "34-16. Radio waves of wavelength 300 m have a frequency of:",
+        image: "",
+        options: [
+            "a. 10^-6 kHz",
+            "b. 500 kHz",
+            "c. 1000 kHz",
+            "d. 9000 kHz",
+            "e. 10^8 kHz"
+        ],
+        answer: 2
+    },
+    {
+        text: "34-17. Select the correct statement:",
+        image: "",
+        options: [
+            "a. ultra-violet light has a longer wavelength than infra-red",
+            "b. blue light has a higher frequency than x-rays",
+            "c. radio waves have higher frequency than gamma rays",
+            "d. gamma rays have higher frequency than infra-red",
+            "e. electrons are a type of electromagnetic wave"
+        ],
+        answer: 3
+    },
+    {
+        text: "34-18. In order of increasing wavelength for blue (b), green (g), red (r), yellow (y):",
+        image: "",
+        options: [
+            "a. r, y, g, b",
+            "b. r, g, y, b",
+            "c. g, y, b, r",
+            "d. b, g, y, r",
+            "e. b, y, g, r"
+        ],
+        answer: 3
+    },
+    {
+        text: "34-19. Consider: radio waves (r), visible light (v), infra-red (i), x-rays (x), ultraviolet (u). In order of increasing frequency, they are:",
+        image: "",
+        options: [
+            "a. r, v, i, x, u",
+            "b. r, i, v, u, x",
+            "c. i, r, v, u, x",
+            "d. i, v, r, u, x",
+            "e. r, i, v, x, u"
+        ],
+        answer: 1
+    },
+    {
+        text: "34-20. Radio waves given off by 60 Hz power transmission lines have a wavelength of:",
+        image: "",
+        options: [
+            "a. 3.14 × 10^7 m",
+            "b. 796 km",
+            "c. 1590 km",
+            "d. 5000 km",
+            "e. 5000 m"
+        ],
+        answer: 3
+    },
+    {
+        text: "34-21. When the distance between a point source of light and a light-meter is reduced from 80 m to 40 m the intensity of illumination at the meter will be the original value multiplied by:",
+        image: "",
+        options: [
+            "a. 4",
+            "b. 2",
+            "c. 1/2",
+            "d. 1/4",
+            "e. 9"
+        ],
+        answer: 0
+    }
+    ];
+
+    let currentQuestion;
+    let totalAttempted = 0;
+    let correctCount = 0;
+    let hasAnswered = false;
+    let gay=50;
+    function loadNextQuestion() {
+        hasAnswered = false;
+        document.getElementById("next-btn").style.display = "none";
+        const randomIndex = Math.floor(Math.random() * questionBank.length);
+        currentQuestion = questionBank[randomIndex];
+        document.getElementById("q-text").innerText = currentQuestion.text;
+
+        const imgElement = document.getElementById("q-img");
+        if (currentQuestion.image && currentQuestion.image !== "") {
+            imgElement.src = currentQuestion.image;
+            imgElement.style.display = "block";
+        } else {
+            imgElement.style.display = "none";
+        }
+
+        const optionsArea = document.getElementById("options-area");
+        optionsArea.innerHTML = "";
+        currentQuestion.options.forEach((opt, index) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsArea.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+        totalAttempted++;
+        const buttons = document.querySelectorAll(".option-btn");
+        if (selectedIndex === currentQuestion.answer) {
+            btnElement.classList.add("correct");
+            correctCount++;
+        } else {
+            btnElement.classList.add("wrong");
+            buttons[currentQuestion.answer].classList.add("correct");
+        }
+        document.getElementById("attempted").innerText = `已作答: ${totalAttempted} 題`;
+        document.getElementById("correct-count").innerText = `答對: ${correctCount} 題`;
+        const accuracy = ((correctCount / totalAttempted) * 100).toFixed(1);
+        document.getElementById("score").innerText = `正確率: ${accuracy}%`;
+        document.getElementById("next-btn").style.display = "block";
+    }
+
+    window.onload = loadNextQuestion;
+</script>
+</body>
+</html>
